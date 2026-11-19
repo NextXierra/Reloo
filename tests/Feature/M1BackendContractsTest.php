@@ -52,12 +52,12 @@ class M1BackendContractsTest extends TestCase
         }
 
         $fallback = Product::gradeMetaFor(null);
-        $this->assertSame('Terverifikasi', $fallback['label']);
+        $this->assertSame('Preloved', $fallback['label']);
         $this->assertSame('#7B7266', $fallback['dot']);
 
         $whitespaceFallback = Product::gradeMetaFor('   ');
-        $this->assertSame('Terverifikasi', $whitespaceFallback['label']);
-        $this->assertSame('Terverifikasi', $whitespaceFallback['condition_label']);
+        $this->assertSame('Preloved', $whitespaceFallback['label']);
+        $this->assertSame('Preloved', $whitespaceFallback['condition_label']);
         $this->assertSame('#7B7266', $whitespaceFallback['dot']);
     }
 
@@ -158,7 +158,7 @@ class M1BackendContractsTest extends TestCase
             'price' => 3_500_000,
             'weight_grams' => 500,
             'stock' => 2,
-            'description' => 'Headphone ANC kondisi terkurasi',
+            'description' => 'Headphone ANC kondisi bagus',
             'is_active' => true,
         ]);
 
@@ -286,7 +286,7 @@ class M1BackendContractsTest extends TestCase
         $this->assertStringContainsString('u-grade-seal--photo', $sealHtml);
 
         $nullSealHtml = Blade::render('<x-grade-seal :condition="null" />');
-        $this->assertStringContainsString('Terverifikasi', $nullSealHtml);
+        $this->assertStringContainsString('Preloved', $nullSealHtml);
         $this->assertStringContainsString('#7B7266', $nullSealHtml);
         $this->assertStringNotContainsString('Grade B+', $nullSealHtml);
 

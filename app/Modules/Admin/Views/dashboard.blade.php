@@ -54,7 +54,7 @@
                 {{ $stats['total_products'] }}
             </p>
             <p class="text-[12px] leading-[16px] text-[#737373] tnum">
-                {{ $stats['active_categories_count'] }} kategori terkurasi
+                {{ $stats['active_categories_count'] }} kategori aktif
             </p>
         </div>
     </div>

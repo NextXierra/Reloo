@@ -117,10 +117,10 @@ class Product extends Model
             default => [
                 'grade' => '-',
                 'score' => '-',
-                'label' => $normalized !== '' ? ucfirst(str_replace('_', ' ', $normalized)) : 'Terverifikasi',
-                'condition_label' => $normalized !== '' ? ucfirst(str_replace('_', ' ', $normalized)) : 'Terverifikasi',
+                'label' => $normalized !== '' ? ucfirst(str_replace('_', ' ', $normalized)) : 'Preloved',
+                'condition_label' => $normalized !== '' ? ucfirst(str_replace('_', ' ', $normalized)) : 'Preloved',
                 'dot' => '#7B7266',
-                'note' => 'Kondisi terverifikasi kurator',
+                'note' => 'Kondisi barang preloved',
             ],
         };
     }

@@ -60,7 +60,7 @@
                     <span class="inline-block w-[9px] h-[9px] rounded-full bg-[#FA26A0]"></span>
                 </div>
                 <p class="font-mono text-[11px] leading-[16px] text-[#7B7266]">
-                    Kurasi fisik 10 titik &middot; Jakarta
+                    Marketplace preloved &middot; Indonesia
                 </p>
                 <p class="text-[12px] leading-[16px] text-[#5E554A]">
                     PT Reloo Marketplace Indonesia

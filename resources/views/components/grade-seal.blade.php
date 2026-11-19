@@ -13,7 +13,7 @@
             'like_new' => ['label' => 'Grade A · 9.5/10', 'dot' => '#5B21E6'],
             'good' => ['label' => 'Grade B+ · 8.7/10', 'dot' => '#A16207'],
             'fair' => ['label' => 'Grade B · 7.8/10', 'dot' => '#7B7266'],
-            '' => ['label' => 'Terverifikasi', 'dot' => '#7B7266'],
+            '' => ['label' => 'Preloved', 'dot' => '#7B7266'],
             default => ['label' => ucfirst(str_replace('_', ' ', $normalized)), 'dot' => '#7B7266'],
         };
 @endphp

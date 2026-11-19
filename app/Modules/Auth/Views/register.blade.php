@@ -14,7 +14,7 @@
                 Buat akun Reloo
             </h1>
             <p class="text-[13px] leading-[20px] text-[#7B7266]">
-                Simpan alamat pengiriman dan pantau pesanan kurasi Anda
+                Simpan alamat pengiriman dan pantau pesanan Anda
             </p>
         </div>
 

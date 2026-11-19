@@ -86,7 +86,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Sepatu',
                 'slug' => 'sepatu',
-                'description' => 'Sneakers, boots, dan sepatu formal pilihan berkualitas baru & preloved terkurasi.',
+                'description' => 'Sneakers, boots, dan sepatu formal baru & preloved.',
                 'image_path' => 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80',
             ],
             [
@@ -110,7 +110,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Pakaian',
                 'slug' => 'pakaian',
-                'description' => 'Jaket kulit, denim vintage, hoodie, dan outfit santai kurasi eksklusif.',
+                'description' => 'Jaket kulit, denim vintage, hoodie, dan pakaian preloved pilihan.',
                 'image_path' => 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=600&q=80',
             ],
         ];

@@ -1,8 +1,8 @@
 # Design System Contract: Reloo Unslop Production Specification
 
-**Direction**: Curated verified preloved marketplace (shoes, mechanical watches, bags, electronics, apparel) with 10-point physical inspection before dispatch.  
-**Character**: Tactile, collector-grade, unhurried. Warm daylight consignment atelier for Storefront and Auth; quiet, sharp Graphite studio for Admin operations.  
-**Signature**: Reloo Curation Grade Seal (`6px` semantic dot + `Geist Mono` `11px` score, such as `Grade A · 9.5/10`).
+**Direction**: Preloved marketplace (shoes, bags, watches, electronics, apparel) with transparent condition grades and straightforward buying flow.  
+**Character**: Tactile, clear, unhurried. Warm linen daylight aesthetic for Storefront and Auth; quiet, sharp Graphite studio for Admin operations.  
+**Signature**: Reloo Grade Seal (`6px` semantic dot + `Geist Mono` `11px` score, such as `Grade A · 9.5/10`).
 
 ---
 
@@ -62,8 +62,8 @@
 
 ## 2. Signature Components
 
-### 2.1 Reloo Curation Grade Seal (`Product::gradeMetaFor`)
-| Condition | Grade Label | Dot Hex | Curator Note |
+### 2.1 Reloo Grade Seal (`Product::gradeMetaFor`)
+| Condition | Grade Label | Dot Hex | Condition Note |
 |---|---|---|---|
 | `new` | `Grade S · 10/10` | `#15803D` | BNIB, tag dan boks asli lengkap |
 | `like_new` | `Grade A · 9.5/10` | `#5B21E6` | Seperti baru, minim bekas pakai |

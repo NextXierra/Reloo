@@ -175,7 +175,7 @@
                     name="description"
                     rows="4"
                     required
-                    placeholder="Jelaskan kondisi fisik, keaslian, kelengkapan kotak, dan minus jika ada"
+                    placeholder="Jelaskan kondisi fisik, kelengkapan kotak, dan minus jika ada"
                     class="w-full px-3 py-2.5 text-[13px] leading-[20px] bg-[#F4F4F5] border border-[#E5E5E7] rounded-[8px] text-[#171717] placeholder:text-[#737373] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#5B21E6] focus:ring-2 focus:ring-[#5B21E6]/15 u-transition"
                 >{{ old('description') }}</textarea>
             </div>

@@ -1,6 +1,6 @@
 @extends('layouts.store')
 
-@section('title', 'Reloo · Kurasi Barang Preloved Terverifikasi')
+@section('title', 'Reloo · Marketplace Preloved')
 
 @section('content')
 <div>
@@ -8,26 +8,26 @@
     <section class="relative w-full bg-[#F7F4EE] border-b border-[#E6E0D6] overflow-hidden min-h-[440px] lg:h-[560px]">
         <img
             src="{{ asset('images/unslop_hero_scene.png') }}"
-            alt="Kurasi barang preloved Reloo"
+            alt="Koleksi barang preloved Reloo"
             class="hidden md:block absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
         >
         <div class="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 h-full min-h-[440px] lg:min-h-[560px] flex items-center">
             <div class="w-full max-w-[540px] py-12 lg:py-0">
                 <p class="font-mono text-[12px] leading-[16px] text-[#7B7266] pb-4">
-                    Kurasi fisik 10 titik &middot; Jakarta
+                    Marketplace preloved
                 </p>
                 <h1 class="font-serif text-[36px] sm:text-[48px] lg:text-[56px] leading-[40px] sm:leading-[52px] lg:leading-[60px] tracking-[-1.4px] text-[#1F1B16] pb-4">
-                    Barang pilihan yang teruji keasliannya
+                    Temukan barang preloved siap pakai
                 </h1>
                 <p class="text-[16px] sm:text-[18px] leading-[24px] sm:leading-[28px] text-[#5E554A] pb-8">
-                    Sepatu, jam tangan mekanik, tas, dan audio preloved dengan laporan kondisi transparan sebelum dikirim.
+                    Sepatu, tas, jam tangan, elektronik, dan pakaian preloved dengan informasi grade kondisi yang jelas
                 </p>
                 <div class="flex flex-wrap items-center gap-3">
                     <a href="{{ route('catalog.index') }}" class="u-btn u-btn-warm-primary h-11 px-5 text-[14px]">
                         Jelajahi katalog
                     </a>
-                    <a href="#kurasi" class="u-btn u-btn-warm-secondary h-11 px-5 text-[14px]">
-                        Cara kurasi
+                    <a href="#koleksi-terbaru" class="u-btn u-btn-warm-secondary h-11 px-5 text-[14px]">
+                        Lihat terbaru
                     </a>
                 </div>
             </div>
@@ -69,7 +69,7 @@
         </section>
 
         <!-- Section 2: Koleksi terbaru di etalase -->
-        <section id="kurasi" class="space-y-6">
+        <section id="koleksi-terbaru" class="space-y-6">
             <div class="pb-4 border-b border-[#E6E0D6] flex items-end justify-between gap-4">
                 <h2 class="font-serif text-[28px] leading-[32px] tracking-[-0.4px] text-[#1F1B16]">
                     Koleksi terbaru di etalase

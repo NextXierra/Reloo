@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Reloo · Kurasi Barang Preloved Terverifikasi')</title>
+    <title>@yield('title', 'Reloo · Marketplace Preloved')</title>
 
     <link rel="icon" type="image/png" href="{{ asset('images/brand/reloo-icon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/brand/reloo-icon.png') }}">
@@ -169,7 +169,7 @@
                         <img src="{{ asset('images/brand/reloo-horizontal.png') }}" alt="Reloo" class="h-6 w-auto object-contain">
                     </div>
                     <p class="text-[13px] leading-[20px] text-[#5E554A]">
-                        Kurasi barang preloved terverifikasi dengan laporan kondisi transparan sebelum dikirim.
+                        Marketplace barang preloved untuk sepatu, tas, jam tangan, elektronik, dan pakaian dengan informasi grade kondisi yang jelas
                     </p>
                     <div class="flex items-center gap-2 text-[12px] leading-[16px]">
                         <span class="text-[#7B7266]">WhatsApp</span>
@@ -201,8 +201,8 @@
                 <div class="space-y-3">
                     <h5 class="text-[13px] leading-[20px] font-medium text-[#1F1B16]">Tentang Reloo</h5>
                     <ul class="space-y-2 text-[13px] leading-[20px] text-[#5E554A]">
-                        <li><a href="{{ url('/#kurasi') }}" class="hover:text-[#1F1B16] u-transition">Standar kurasi</a></li>
-                        <li><a href="{{ url('/catalog') }}" class="hover:text-[#1F1B16] u-transition">Skala kondisi</a></li>
+                        <li><a href="{{ url('/#koleksi-terbaru') }}" class="hover:text-[#1F1B16] u-transition">Koleksi terbaru</a></li>
+                        <li><a href="{{ url('/catalog') }}" class="hover:text-[#1F1B16] u-transition">Grade kondisi</a></li>
                         <li><a href="{{ url('/orders') }}" class="hover:text-[#1F1B16] u-transition">Bantuan</a></li>
                     </ul>
                 </div>

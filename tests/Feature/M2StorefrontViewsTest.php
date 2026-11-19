@@ -40,6 +40,9 @@ class M2StorefrontViewsTest extends TestCase
         $response->assertDontSee('bg-rose-100');
         $response->assertDontSee('bg-blue-100');
         $response->assertDontSee('bg-purple-100');
+        $response->assertDontSee('kurasi');
+        $response->assertDontSee('Kurasi');
+        $response->assertDontSee('10 titik');
     }
 
     public function test_screen_01_home_renders_unslop_hero_categories_and_grade_seals(): void
@@ -51,10 +54,10 @@ class M2StorefrontViewsTest extends TestCase
         $this->assertUnslopWarmInvariants($response);
         $response->assertViewIs('catalog::home');
         $response->assertSee('images/unslop_hero_scene.png');
-        $response->assertSee('Kurasi fisik 10 titik');
-        $response->assertSee('Barang pilihan yang teruji keasliannya');
+        $response->assertSee('Marketplace preloved');
+        $response->assertSee('Temukan barang preloved siap pakai');
         $response->assertSee('Jelajahi katalog');
-        $response->assertSee('Cara kurasi');
+        $response->assertSee('Lihat terbaru');
         $response->assertSee('Koleksi terbaru di etalase');
         $response->assertSee('Lihat rincian');
         $response->assertSee('Tersisa 2');
@@ -89,11 +92,11 @@ class M2StorefrontViewsTest extends TestCase
         $response->assertSee($product->name);
         $response->assertSee($product->sku);
         $response->assertSee($product->grade_meta['label']);
-        $response->assertSee('Harga nett · termasuk pajak dan inspeksi fisik 10 titik');
+        $response->assertSee('Harga nett · kondisi ' . $product->grade_meta['condition_label']);
         $response->assertSee('Kondisi fisik');
         $response->assertSee('Beli sekarang');
         $response->assertSee('Tambah ke keranjang');
-        $response->assertSee('Catatan kurasi dan deskripsi');
+        $response->assertSee('Deskripsi produk');
         $response->assertSee('id="qty-minus-btn"', false);
         $response->assertSee('id="qty-plus-btn"', false);
     }

@@ -27,7 +27,7 @@
                 Keranjang belanja masih kosong
             </h2>
             <p class="text-[13px] leading-[20px] text-[#5E554A]">
-                Telusuri katalog kami untuk menemukan barang preloved terkurasi yang sesuai kebutuhan Anda.
+                Telusuri katalog kami untuk menemukan barang preloved yang sesuai kebutuhan Anda
             </p>
             <div>
                 <a href="{{ route('catalog.index') }}" class="u-btn u-btn-warm-primary h-10 px-5 text-[13px]">

@@ -107,7 +107,7 @@
                     @endif
                 </div>
                 <p class="text-[12px] leading-[16px] text-[#7B7266]">
-                    Harga nett · termasuk pajak dan inspeksi fisik 10 titik
+                    Harga nett · kondisi {{ $product->grade_meta['condition_label'] }} ({{ $product->grade_meta['label'] }})
                 </p>
             </div>
 
@@ -187,14 +187,14 @@
             @else
                 <div class="bg-[#FDF0F0] border border-[#EACACA] rounded-[12px] p-4 text-[13px] leading-[20px] text-[#B91C1C]">
                     <p class="font-medium">Stok habis</p>
-                    <p class="mt-0.5 text-[#5E554A]">Produk ini telah terjual, jelajahi katalog untuk menemukan barang kurasi serupa.</p>
+                    <p class="mt-0.5 text-[#5E554A]">Produk ini sudah terjual, jelajahi katalog untuk melihat barang preloved lainnya</p>
                 </div>
             @endif
 
             <!-- Description -->
             <div class="space-y-2">
                 <h2 class="text-[13px] leading-[20px] font-medium text-[#1F1B16]">
-                    Catatan kurasi dan deskripsi
+                    Deskripsi produk
                 </h2>
                 <div class="bg-[#FDFBF7] border border-[#E6E0D6] rounded-[12px] p-5 text-[13px] leading-[22px] text-[#5E554A] whitespace-pre-line">
                     {{ $product->description }}

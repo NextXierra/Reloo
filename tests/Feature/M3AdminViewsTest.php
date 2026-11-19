@@ -42,6 +42,8 @@ class M3AdminViewsTest extends TestCase
         $response->assertDontSee('bg-emerald-50');
         $response->assertDontSee('bg-rose-50');
         $response->assertDontSee('bg-amber-50');
+        $response->assertDontSee('kurasi');
+        $response->assertDontSee('Kurasi');
         $response->assertSee('Admin studio');
         $response->assertSee('Lihat toko publik');
     }

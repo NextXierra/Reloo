@@ -109,10 +109,13 @@ class MarketplaceAcceptanceTest extends TestCase
 
         // Verify Unslop Hero Scene & Grade Seal
         $response->assertSee('images/unslop_hero_scene.png');
-        $response->assertSee('Barang pilihan yang teruji keasliannya');
+        $response->assertSee('Marketplace preloved');
+        $response->assertSee('Temukan barang preloved siap pakai');
         $response->assertSee('Jelajahi katalog');
-        $response->assertSee('Cara kurasi');
+        $response->assertSee('Lihat terbaru');
         $response->assertSee('Grade ');
+        $response->assertDontSee('kurasi');
+        $response->assertDontSee('Kurasi');
 
         $activeProduct = Product::where('is_active', true)->latest()->orderBy('id')->first();
         if ($activeProduct) {
