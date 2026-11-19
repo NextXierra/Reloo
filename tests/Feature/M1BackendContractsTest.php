@@ -314,7 +314,7 @@ class M1BackendContractsTest extends TestCase
         $adminResponse->assertDontSee('ROLE: ADMINISTRATOR');
         $adminResponse->assertDontSee('@yield');
         $adminResponse->assertDontSee('@hasSection');
-        $adminResponse->assertSee('Dashboard Analitik');
+        $adminResponse->assertSee('Dashboard · ');
         $adminResponse->assertSee('Admin studio');
         $adminResponse->assertSee('Lihat toko publik');
     }

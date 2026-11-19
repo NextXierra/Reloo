@@ -257,17 +257,15 @@ class M2StorefrontViewsTest extends TestCase
         $showResp->assertSee('trackCustomerAwb');
         $showResp->assertDontSee('alert(');
 
-        // Note: Order/Routes/web.php registers /orders/{order_number} (where .*) before
-        // /orders/{order_number}/invoice, so HTTP routing to order.invoice is shadowed by order.show
-        // (flagged in handoff.md; out of M2 route write scope). Render order::invoice directly to verify Blade output.
-        $order->load(['items', 'payment', 'shipment', 'user']);
-        $invoiceHtml = view('order::invoice', compact('order'))->render();
-        $this->assertStringContainsString('Invoice resmi', $invoiceHtml);
-        $this->assertStringContainsString('PT Reloo Marketplace Indonesia', $invoiceHtml);
-        $this->assertStringContainsString('Dokumen resmi terverifikasi', $invoiceHtml);
-        $this->assertStringNotContainsString('id="store-search-input"', $invoiceHtml);
-        $this->assertStringNotContainsString('cdn.tailwindcss.com', $invoiceHtml);
-        $this->assertStringNotContainsString('#6828FF', $invoiceHtml);
+        // Verify HTTP invoice route works (registered before order.show catch-all)
+        $invoiceResp = $this->actingAs($customer)->get(route('order.invoice', $order->order_number));
+        $this->assertUnslopWarmInvariants($invoiceResp);
+        $invoiceResp->assertViewIs('order::invoice');
+        $invoiceResp->assertSee('Invoice resmi');
+        $invoiceResp->assertSee('PT Reloo Marketplace Indonesia');
+        $invoiceResp->assertSee('Dokumen resmi terverifikasi');
+        $invoiceResp->assertDontSee('id="store-search-input"', false);
+        $invoiceResp->assertDontSee('#6828FF');
     }
 
     public function test_screens_10_11_12_auth_and_profile_views(): void
