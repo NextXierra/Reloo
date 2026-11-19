@@ -77,15 +77,72 @@ class Product extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public static function gradeMetaFor(?string $condition): array
+    {
+        $normalized = $condition !== null ? trim($condition) : '';
+
+        return match ($normalized) {
+            'new' => [
+                'grade' => 'S',
+                'score' => '10/10',
+                'label' => 'Grade S · 10/10',
+                'condition_label' => 'Baru',
+                'dot' => '#15803D',
+                'note' => 'BNIB, tag dan boks asli lengkap',
+            ],
+            'like_new' => [
+                'grade' => 'A',
+                'score' => '9.5/10',
+                'label' => 'Grade A · 9.5/10',
+                'condition_label' => 'Seperti baru',
+                'dot' => '#5B21E6',
+                'note' => 'Seperti baru, minim bekas pakai',
+            ],
+            'good' => [
+                'grade' => 'B+',
+                'score' => '8.7/10',
+                'label' => 'Grade B+ · 8.7/10',
+                'condition_label' => 'Bagus',
+                'dot' => '#A16207',
+                'note' => 'Bagus, patina pemakaian wajar',
+            ],
+            'fair' => [
+                'grade' => 'B',
+                'score' => '7.8/10',
+                'label' => 'Grade B · 7.8/10',
+                'condition_label' => 'Cukup',
+                'dot' => '#7B7266',
+                'note' => 'Cukup, tanda pakai terukur jelas',
+            ],
+            default => [
+                'grade' => '-',
+                'score' => '-',
+                'label' => $normalized !== '' ? ucfirst(str_replace('_', ' ', $normalized)) : 'Preloved',
+                'condition_label' => $normalized !== '' ? ucfirst(str_replace('_', ' ', $normalized)) : 'Preloved',
+                'dot' => '#7B7266',
+                'note' => 'Kondisi barang preloved',
+            ],
+        };
+    }
+
+    public function getGradeMetaAttribute(): array
+    {
+        return static::gradeMetaFor($this->condition);
+    }
+
     public function getConditionBadgeAttribute(): array
     {
-        return match ($this->condition) {
-            'new' => ['label' => 'Baru', 'color' => 'bg-[#EDF3EC] text-[#26542A] border-[#D1E2CF]'],
-            'like_new' => ['label' => 'Seperti Baru', 'color' => 'bg-[#E1F3FE] text-[#17547D] border-[#C2E4FC]'],
-            'good' => ['label' => 'Bagus', 'color' => 'bg-[#FBF3DB] text-[#785100] border-[#F5E5B5]'],
-            'fair' => ['label' => 'Cukup', 'color' => 'bg-[#F4F4F5] text-[#3F3F46] border-[#E4E4E7]'],
-            default => ['label' => ucfirst($this->condition), 'color' => 'bg-[#F4F4F5] text-[#3F3F46] border-[#E4E4E7]'],
-        };
+        $meta = $this->grade_meta;
+
+        return [
+            'label' => $meta['condition_label'],
+            'grade_label' => $meta['label'],
+            'grade' => $meta['grade'],
+            'score' => $meta['score'],
+            'dot' => $meta['dot'],
+            'note' => $meta['note'],
+            'color' => 'bg-[#FDFBF7] text-[#1F1B16] border-[#E6E0D6]',
+        ];
     }
 
     public function getFormattedPriceAttribute(): string

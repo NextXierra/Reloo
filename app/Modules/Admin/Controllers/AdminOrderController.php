@@ -31,7 +31,7 @@ class AdminOrderController extends Controller
 
     public function show(int $id): View
     {
-        $order = Order::with(['user', 'payment', 'shipment', 'items.product'])->findOrFail($id);
+        $order = Order::with(['user', 'payment', 'shipment', 'items.product.primaryImage'])->findOrFail($id);
         return view('admin::orders.show', compact('order'));
     }
 

@@ -1,63 +1,79 @@
 @extends('layouts.store')
 
-@section('title', 'Masuk ke Akun · Reloo')
+@section('title', 'Masuk ke Reloo · Reloo')
 
 @section('content')
-<div class="py-16 px-4 max-w-md mx-auto">
-    <div class="bg-white rounded-[6px] p-8 border border-[#EAEAEA]">
-        <!-- Brand Header -->
-        <div class="text-center mb-8">
-            <div class="mb-4 flex justify-center select-none">
-                <img src="{{ asset('images/brand/reloo-horizontal.png') }}" alt="Reloo" class="h-6 sm:h-7 w-auto object-contain mx-auto">
+<div class="max-w-[448px] mx-auto px-4 sm:px-0 pt-16 pb-24">
+    <div class="bg-[#FDFBF7] border border-[#E6E0D6] rounded-[16px] p-8 flex flex-col gap-6">
+
+        <div class="flex flex-col items-center gap-2 text-center">
+            <div class="pb-2 select-none">
+                <img src="{{ asset('images/brand/reloo-horizontal.png') }}" alt="Reloo" class="h-6 w-auto object-contain">
             </div>
-            <h1 class="font-serif text-2xl text-[#111111] tracking-tight">Selamat Datang Kembali</h1>
-            <p class="text-xs text-[#52525B] mt-1">Masuk ke akun Anda untuk bertransaksi aman di Reloo.</p>
+            <h1 class="font-serif text-[28px] leading-[32px] tracking-[-0.4px] text-[#1F1B16]">
+                Masuk ke Reloo
+            </h1>
+            <p class="text-[13px] leading-[20px] text-[#7B7266]">
+                Akses riwayat pesanan, keranjang, dan buku alamat Anda
+            </p>
         </div>
 
-        <!-- Form -->
-        <form method="POST" action="{{ route('login') }}" class="space-y-4">
+        <form method="POST" action="{{ route('login') }}" class="flex flex-col gap-4">
             @csrf
 
-            <!-- Email -->
             <div>
-                <label for="email" class="block text-xs font-mono uppercase tracking-wider text-[#71717A] mb-1">Alamat Email</label>
-                <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus placeholder="nama@domain.com" class="h-11 w-full px-3.5 text-xs bg-[#F7F6F3] border border-[#EAEAEA] rounded-[5px] text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111] transition-colors @error('email') border-[#F8C8CA] bg-[#FDEBEC] @enderror">
-                @error('email')
-                    <p class="text-[#8C2220] font-mono text-[11px] mt-1">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <!-- Password -->
-            <div>
-                <label for="password" class="block text-xs font-mono uppercase tracking-wider text-[#71717A] mb-1">Kata Sandi</label>
-                <input type="password" id="password" name="password" required placeholder="••••••••" class="h-11 w-full px-3.5 text-xs bg-[#F7F6F3] border border-[#EAEAEA] rounded-[5px] text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111] transition-colors @error('password') border-[#F8C8CA] bg-[#FDEBEC] @enderror">
-                @error('password')
-                    <p class="text-[#8C2220] font-mono text-[11px] mt-1">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <!-- Remember Me -->
-            <div class="flex items-center justify-between text-xs pt-1">
-                <label class="flex items-center gap-2 cursor-pointer text-[#52525B]">
-                    <input type="checkbox" name="remember" class="rounded border-[#EAEAEA] text-[#111111] focus:ring-[#111111]">
-                    <span>Ingat sesi saya</span>
+                <label for="email" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
+                    Alamat email
                 </label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ old('email') }}"
+                    required
+                    autofocus
+                    placeholder="nama@domain.com"
+                    class="w-full h-11 px-3 bg-[#EFE9DF] border rounded-[8px] text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition @error('email') border-[#B91C1C] bg-[#FDF0F0] @else border-[#E6E0D6] @enderror"
+                >
+                @error('email')
+                    <p class="text-[#B91C1C] font-mono text-[11px] leading-[16px] mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
-            <!-- Submit -->
-            <button type="submit" class="h-11 w-full rounded-[5px] font-medium bg-[#111111] hover:bg-[#27272A] text-white text-xs transition-colors whitespace-nowrap">
-                Masuk ke Akun &rarr;
+            <div>
+                <label for="password" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
+                    Kata sandi
+                </label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    required
+                    placeholder="••••••••"
+                    class="w-full h-11 px-3 bg-[#EFE9DF] border rounded-[8px] text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition @error('password') border-[#B91C1C] bg-[#FDF0F0] @else border-[#E6E0D6] @enderror"
+                >
+                @error('password')
+                    <p class="text-[#B91C1C] font-mono text-[11px] leading-[16px] mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <label class="inline-flex items-center gap-2 cursor-pointer text-[13px] leading-[20px] text-[#5E554A]">
+                <input type="checkbox" name="remember" class="w-4 h-4 rounded-[4px] border border-[#D5CEC2] accent-[#5B21E6]">
+                <span>Ingat sesi saya</span>
+            </label>
+
+            <button type="submit" class="u-btn u-btn-warm-primary h-11 w-full text-[14px]">
+                Masuk
             </button>
         </form>
 
-
-        <!-- Footer Link -->
-        <div class="mt-6 text-center text-xs text-[#71717A]">
-            Belum memiliki akun Reloo? 
-            <a href="{{ route('register') }}" class="text-[#111111] font-medium underline">
-                Daftar Sekarang
+        <div class="flex items-center justify-center gap-1.5 text-[13px] leading-[20px]">
+            <span class="text-[#7B7266]">Belum punya akun?</span>
+            <a href="{{ route('register') }}" class="font-medium text-[#5B21E6] underline hover:text-[#4C1AC4] u-transition">
+                Daftar
             </a>
         </div>
+
     </div>
 </div>
 @endsection

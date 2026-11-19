@@ -13,7 +13,7 @@ class OrderController extends Controller
     public function index(Request $request): View
     {
         $userId = Auth::id();
-        $query = Order::with(['items', 'payment', 'shipment'])
+        $query = Order::with(['items.product.primaryImage', 'payment', 'shipment'])
             ->where('user_id', $userId);
 
         if ($request->filled('status')) {

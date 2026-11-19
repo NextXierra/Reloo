@@ -4,268 +4,239 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Reloo · Marketplace Preloved & Pilihan')</title>
+    <title>@yield('title', 'Reloo · Marketplace Preloved')</title>
 
-    <!-- Brand Favicon & Touch Icons -->
     <link rel="icon" type="image/png" href="{{ asset('images/brand/reloo-icon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/brand/reloo-icon.png') }}">
 
-    <!-- Typography (Instrument Sans, Instrument Serif, Geist Mono) -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600|instrument-serif:400|geist-mono:400,500" rel="stylesheet" />
-
+    @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-    <!-- Tailwind CSS CDN Fallback & Extended Design Tokens -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Instrument Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-                        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
-                        mono: ['"Geist Mono"', 'Menlo', 'monospace'],
-                    },
-                    colors: {
-                        paper: {
-                            DEFAULT: '#FBFBFA',
-                            card: '#FFFFFF',
-                            subtle: '#F7F6F3',
-                            dark: '#121214',
-                        },
-                        ink: {
-                            DEFAULT: '#111111',
-                            secondary: '#52525B',
-                            muted: '#71717A',
-                            inverted: '#FFFFFF',
-                        },
-                        rule: {
-                            DEFAULT: '#EAEAEA',
-                            dark: '#27272A',
-                        },
-                        brand: {
-                            violet: '#6828FF',
-                            pink: '#FA26A0',
-                            dark: '#13091B',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        :root {
-            --color-paper: #FBFBFA;
-            --color-ink: #111111;
-            --color-rule: #EAEAEA;
-        }
-        html, body {
-            overflow-x: clip;
-            background-color: var(--color-paper);
-            color: var(--color-ink);
-            font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            -webkit-font-smoothing: antialiased;
-        }
-    </style>
     @stack('styles')
 </head>
-<body class="bg-[#FBFBFA] text-[#111111] min-h-screen flex flex-col font-sans antialiased selection:bg-[#111111] selection:text-white">
+<body class="bg-[#F7F4EE] text-[#1F1B16] min-h-screen flex flex-col font-sans antialiased selection:bg-[#1F1B16] selection:text-white">
 
-    <!-- Main Navigation Bar -->
-    <header class="bg-white border-b border-[#EAEAEA] sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16 gap-4">
+    <header class="bg-[#F7F4EE] border-b border-[#E6E0D6] sticky top-0 z-40">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-6">
 
-                <!-- Section 1 (Left): Clean Reloo Wordmark & Core Links -->
-                <div class="flex items-center gap-8">
-                    <a href="{{ route('home') }}" class="flex items-center select-none group focus:outline-none focus:ring-1 focus:ring-[#111111] rounded py-1">
-                        <img src="{{ asset('images/brand/reloo-horizontal.png') }}" alt="Reloo" class="h-6 sm:h-7 w-auto object-contain">
-                    </a>
+            <div class="flex items-center gap-8">
+                <a href="{{ route('home') }}" class="flex items-center select-none rounded-[6px] py-1 focus-visible:outline-2 focus-visible:outline-[#5B21E6] focus-visible:outline-offset-2">
+                    <img src="{{ asset('images/brand/reloo-horizontal.png') }}" alt="Reloo" class="h-6 w-auto object-contain">
+                </a>
 
-                    <!-- Navigation Links -->
-                    <nav class="hidden md:flex items-center gap-6 text-xs font-medium text-[#52525B]">
-                        <a href="{{ route('home') }}" class="hover:text-[#111111] transition-colors {{ request()->routeIs('home') ? 'text-[#111111] font-semibold' : '' }}">
-                            Beranda
-                        </a>
-                        <a href="{{ url('/catalog') }}" class="hover:text-[#111111] transition-colors {{ request()->is('catalog*') ? 'text-[#111111] font-semibold' : '' }}">
-                            Katalog Belanja
-                        </a>
-                        <div class="relative group py-2">
-                            <button type="button" class="flex items-center gap-1 hover:text-[#111111] transition-colors focus:outline-none">
-                                <span>Kategori</span>
-                                <svg class="w-3.5 h-3.5 text-[#71717A] group-hover:text-[#111111] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                            </button>
-                            <div class="absolute left-0 mt-1 w-48 rounded-md bg-white border border-[#EAEAEA] p-1.5 hidden group-hover:block transition-all z-50 shadow-sm">
-                                <a href="{{ url('/catalog?category=sepatu') }}" class="block px-3 py-1.5 text-xs text-[#52525B] hover:text-[#111111] hover:bg-[#F7F6F3] rounded">Sepatu & Sneakers</a>
-                                <a href="{{ url('/catalog?category=tas') }}" class="block px-3 py-1.5 text-xs text-[#52525B] hover:text-[#111111] hover:bg-[#F7F6F3] rounded">Tas & Ransel</a>
-                                <a href="{{ url('/catalog?category=jam-tangan') }}" class="block px-3 py-1.5 text-xs text-[#52525B] hover:text-[#111111] hover:bg-[#F7F6F3] rounded">Jam Tangan</a>
-                                <a href="{{ url('/catalog?category=elektronik') }}" class="block px-3 py-1.5 text-xs text-[#52525B] hover:text-[#111111] hover:bg-[#F7F6F3] rounded">Elektronik & Gadget</a>
-                                <a href="{{ url('/catalog?category=pakaian') }}" class="block px-3 py-1.5 text-xs text-[#52525B] hover:text-[#111111] hover:bg-[#F7F6F3] rounded">Pakaian</a>
-                            </div>
-                        </div>
-                    </nav>
-                </div>
-
-                <!-- Section 2 (Center): Search Input -->
-                <div class="flex-1 max-w-md hidden sm:block">
-                    <form action="{{ url('/catalog') }}" method="GET">
-                        <div class="relative flex items-center">
-                            <span class="absolute left-3 text-[#71717A] pointer-events-none">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                            </span>
-                            <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari produk, merek, atau kategori..." class="w-full pl-9 pr-4 py-1.5 text-xs bg-[#F7F6F3] border border-[#EAEAEA] rounded-[5px] text-[#111111] placeholder:text-[#A1A1AA] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111] focus:border-[#111111] transition-colors">
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Section 3 (Right): Cart & Account Action -->
-                <div class="flex items-center gap-3">
-                    <!-- Cart Button -->
+                <nav class="hidden md:flex items-center gap-6">
                     @php
-                        $cartCount = 0;
-                        if (auth()->check()) {
-                            $cartCount = \App\Modules\Cart\Models\CartItem::where('user_id', auth()->id())->sum('quantity');
-                        } else {
-                            $cartCount = \App\Modules\Cart\Models\CartItem::where('session_id', session()->getId())->sum('quantity');
-                        }
+                        $isHome = request()->routeIs('home');
+                        $isCatalog = request()->is('catalog*') || request()->is('product*');
                     @endphp
-                    <a href="{{ url('/cart') }}" class="relative inline-flex items-center justify-center p-2 rounded-[5px] border border-[#EAEAEA] text-[#111111] hover:bg-[#F7F6F3] transition-colors" title="Keranjang Belanja">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                        @if($cartCount > 0)
-                            <span class="absolute -top-1.5 -right-1.5 bg-[#111111] text-white font-mono text-[9px] min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center border border-white">
-                                {{ $cartCount }}
-                            </span>
+                    <a href="{{ route('home') }}" class="flex flex-col items-center gap-1 py-1 text-[13px] leading-[20px] u-transition {{ $isHome ? 'font-medium text-[#1F1B16]' : 'font-normal text-[#5E554A] hover:text-[#1F1B16]' }}">
+                        <span>Beranda</span>
+                        @if($isHome)
+                            <span class="w-4 h-[2px] rounded-full bg-[#5B21E6]"></span>
                         @endif
                     </a>
+                    <a href="{{ url('/catalog') }}" class="flex flex-col items-center gap-1 py-1 text-[13px] leading-[20px] u-transition {{ $isCatalog ? 'font-medium text-[#1F1B16]' : 'font-normal text-[#5E554A] hover:text-[#1F1B16]' }}">
+                        <span>Katalog</span>
+                        @if($isCatalog)
+                            <span class="w-4 h-[2px] rounded-full bg-[#5B21E6]"></span>
+                        @endif
+                    </a>
+                    <div class="relative group py-2">
+                        <button type="button" class="inline-flex items-center gap-1 text-[13px] leading-[20px] font-normal text-[#5E554A] hover:text-[#1F1B16] u-transition focus:outline-none">
+                            <span>Kategori</span>
+                            <x-unslop-icon name="chevron_down" class="text-[#7B7266] group-hover:text-[#1F1B16] u-transition" />
+                        </button>
+                        <div class="absolute left-0 top-full pt-1 w-48 hidden group-hover:block group-focus-within:block z-50">
+                            <div class="rounded-[12px] bg-[#FDFBF7] border border-[#E6E0D6] p-1.5 shadow-[0_1px_2px_rgba(31,27,22,0.06)]">
+                                <a href="{{ url('/catalog?category=sepatu') }}" class="block px-3 py-2 text-[13px] leading-[20px] text-[#5E554A] hover:text-[#1F1B16] hover:bg-[#EFE9DF] rounded-[8px] u-transition">Sepatu</a>
+                                <a href="{{ url('/catalog?category=tas') }}" class="block px-3 py-2 text-[13px] leading-[20px] text-[#5E554A] hover:text-[#1F1B16] hover:bg-[#EFE9DF] rounded-[8px] u-transition">Tas</a>
+                                <a href="{{ url('/catalog?category=jam-tangan') }}" class="block px-3 py-2 text-[13px] leading-[20px] text-[#5E554A] hover:text-[#1F1B16] hover:bg-[#EFE9DF] rounded-[8px] u-transition">Jam tangan</a>
+                                <a href="{{ url('/catalog?category=elektronik') }}" class="block px-3 py-2 text-[13px] leading-[20px] text-[#5E554A] hover:text-[#1F1B16] hover:bg-[#EFE9DF] rounded-[8px] u-transition">Elektronik</a>
+                                <a href="{{ url('/catalog?category=pakaian') }}" class="block px-3 py-2 text-[13px] leading-[20px] text-[#5E554A] hover:text-[#1F1B16] hover:bg-[#EFE9DF] rounded-[8px] u-transition">Pakaian</a>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+            </div>
 
-                    <!-- User Account / Login Actions -->
-                    @auth
-                        <div class="relative group py-2">
-                            <button type="button" class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-[5px] border border-[#EAEAEA] text-xs font-medium text-[#111111] hover:bg-[#F7F6F3] transition-colors focus:outline-none">
-                                <span class="w-5 h-5 rounded bg-[#F7F6F3] text-[#111111] flex items-center justify-center font-mono font-medium text-[10px] uppercase border border-[#EAEAEA]">
-                                    {{ substr(auth()->user()->name, 0, 1) }}
-                                </span>
-                                <span class="max-w-[100px] truncate text-xs">{{ auth()->user()->name }}</span>
-                                <svg class="w-3 h-3 text-[#71717A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                            </button>
-                            <div class="absolute right-0 mt-1 w-48 rounded-md bg-white border border-[#EAEAEA] p-1.5 hidden group-hover:block transition-all z-50 shadow-sm">
+            <form action="{{ url('/catalog') }}" method="GET" class="hidden sm:block w-full max-w-[360px]">
+                <label for="store-search-input" class="sr-only">Cari produk</label>
+                <div class="h-9 bg-[#FDFBF7] border border-[#E6E0D6] rounded-[8px] pl-3 pr-2 flex items-center gap-2 focus-within:border-[#1F1B16] u-transition">
+                    <x-unslop-icon name="search" class="text-[#7B7266]" />
+                    <input
+                        id="store-search-input"
+                        type="text"
+                        name="q"
+                        value="{{ request('q') }}"
+                        placeholder="Cari produk"
+                        class="w-full bg-transparent text-[13px] leading-[16px] text-[#1F1B16] placeholder:text-[#7B7266] focus:outline-none"
+                    >
+                    <kbd class="u-keycap select-none">/</kbd>
+                </div>
+            </form>
+
+            <div class="flex items-center gap-3">
+                @php
+                    $cartCount = 0;
+                    if (auth()->check()) {
+                        $cartCount = \App\Modules\Cart\Models\CartItem::where('user_id', auth()->id())->sum('quantity');
+                    } else {
+                        $cartCount = \App\Modules\Cart\Models\CartItem::where('session_id', session()->getId())->sum('quantity');
+                    }
+                @endphp
+                <a href="{{ url('/cart') }}" title="Keranjang belanja" class="h-9 px-3 bg-[#FDFBF7] border border-[#E6E0D6] hover:bg-[#EFE9DF] rounded-[8px] inline-flex items-center gap-2 u-transition">
+                    <x-unslop-icon name="bag" class="text-[#1F1B16]" />
+                    <span class="font-mono text-[12px] font-medium leading-[16px] {{ $cartCount > 0 ? 'text-[#5B21E6]' : 'text-[#7B7266]' }}">{{ $cartCount }}</span>
+                </a>
+
+                @auth
+                    <div class="relative group py-2">
+                        <button type="button" class="h-9 pl-2 pr-3 bg-[#FDFBF7] border border-[#E6E0D6] hover:bg-[#EFE9DF] rounded-[8px] inline-flex items-center gap-2 u-transition focus:outline-none">
+                            <span class="w-6 h-6 rounded-[6px] bg-[#EFE9DF] border border-[#E6E0D6] flex items-center justify-center font-mono text-[11px] font-medium text-[#1F1B16] uppercase">
+                                {{ substr(auth()->user()->name, 0, 1) }}
+                            </span>
+                            <span class="max-w-[110px] truncate text-[13px] leading-[16px] font-medium text-[#1F1B16]">{{ auth()->user()->name }}</span>
+                            <x-unslop-icon name="chevron_down" class="text-[#7B7266]" />
+                        </button>
+                        <div class="absolute right-0 top-full pt-1 w-48 hidden group-hover:block group-focus-within:block z-50">
+                            <div class="rounded-[12px] bg-[#FDFBF7] border border-[#E6E0D6] p-1.5 shadow-[0_1px_2px_rgba(31,27,22,0.06)]">
                                 @if(auth()->user()->isAdmin())
-                                    <a href="{{ url('/admin') }}" class="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-[#111111] hover:bg-[#F7F6F3] rounded">
-                                        Studio Admin
+                                    <a href="{{ url('/admin') }}" class="block px-3 py-2 text-[13px] leading-[20px] font-medium text-[#1F1B16] hover:bg-[#EFE9DF] rounded-[8px] u-transition">
+                                        Studio admin
                                     </a>
-                                    <div class="my-1 border-t border-[#EAEAEA]"></div>
+                                    <div class="my-1 border-t border-[#E6E0D6]"></div>
                                 @endif
-                                <a href="{{ url('/profile') }}" class="block px-3 py-1.5 text-xs text-[#52525B] hover:text-[#111111] hover:bg-[#F7F6F3] rounded">
-                                    Profil & Alamat
+                                <a href="{{ url('/profile') }}" class="block px-3 py-2 text-[13px] leading-[20px] text-[#5E554A] hover:text-[#1F1B16] hover:bg-[#EFE9DF] rounded-[8px] u-transition">
+                                    Profil & alamat
                                 </a>
-                                <a href="{{ url('/orders') }}" class="block px-3 py-1.5 text-xs text-[#52525B] hover:text-[#111111] hover:bg-[#F7F6F3] rounded">
-                                    Riwayat Pesanan
+                                <a href="{{ url('/orders') }}" class="block px-3 py-2 text-[13px] leading-[20px] text-[#5E554A] hover:text-[#1F1B16] hover:bg-[#EFE9DF] rounded-[8px] u-transition">
+                                    Riwayat pesanan
                                 </a>
-                                <div class="my-1 border-t border-[#EAEAEA]"></div>
+                                <div class="my-1 border-t border-[#E6E0D6]"></div>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
-                                    <button type="submit" class="w-full text-left px-3 py-1.5 text-xs text-[#8C2220] hover:bg-[#FDEBEC] rounded">
+                                    <button type="submit" class="w-full text-left px-3 py-2 text-[13px] leading-[20px] text-[#B91C1C] hover:bg-[#FDF0F0] rounded-[8px] u-transition cursor-pointer">
                                         Keluar
                                     </button>
                                 </form>
                             </div>
                         </div>
-                    @else
-                        <div class="flex items-center gap-2">
-                            <a href="{{ route('login') }}" class="px-3 py-1.5 text-xs font-medium text-[#52525B] hover:text-[#111111] transition-colors whitespace-nowrap">
-                                Masuk
-                            </a>
-                            <a href="{{ route('register') }}" class="px-3.5 py-1.5 rounded-[5px] text-xs font-medium bg-[#111111] text-white hover:bg-[#27272A] transition-colors whitespace-nowrap">
-                                Daftar
-                            </a>
-                        </div>
-                    @endauth
-                </div>
-
+                    </div>
+                @else
+                    <div class="flex items-center gap-2">
+                        <a href="{{ route('login') }}" class="h-9 px-3 rounded-[8px] inline-flex items-center text-[13px] leading-[20px] font-medium text-[#5E554A] hover:text-[#1F1B16] hover:bg-[#EFE9DF] u-transition whitespace-nowrap">
+                            Masuk
+                        </a>
+                        <a href="{{ route('register') }}" class="h-9 px-4 rounded-[8px] inline-flex items-center text-[13px] leading-[20px] font-medium bg-[#1F1B16] text-white hover:bg-[#342E27] u-transition whitespace-nowrap">
+                            Daftar
+                        </a>
+                    </div>
+                @endauth
             </div>
+
         </div>
     </header>
 
-    @if(session('error'))
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 w-full">
-            <div class="p-3 mb-4 text-xs text-[#8C2220] rounded-[5px] bg-[#FDEBEC] border border-[#F8C8CA] flex items-center justify-between">
-                <span class="font-medium">{{ session('error') }}</span>
-                <button type="button" onclick="this.parentElement.parentElement.remove()" class="text-[#8C2220] hover:text-[#111111] text-base leading-none font-bold">&times;</button>
-            </div>
+    @if(session('error') || session('success'))
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-8 mt-4 w-full space-y-2">
+            @if(session('success'))
+                <div class="px-4 py-3 text-[13px] leading-[20px] text-[#15803D] rounded-[8px] bg-[#ECF7F0] border border-[#CFE5D5] flex items-center justify-between gap-3">
+                    <span class="font-medium">{{ session('success') }}</span>
+                    <button type="button" onclick="this.parentElement.remove()" aria-label="Tutup notifikasi" class="text-[#15803D] hover:text-[#1F1B16] u-transition cursor-pointer">
+                        <x-unslop-icon name="x" />
+                    </button>
+                </div>
+            @endif
+            @if(session('error'))
+                <div class="px-4 py-3 text-[13px] leading-[20px] text-[#B91C1C] rounded-[8px] bg-[#FDF0F0] border border-[#EACACA] flex items-center justify-between gap-3">
+                    <span class="font-medium">{{ session('error') }}</span>
+                    <button type="button" onclick="this.parentElement.remove()" aria-label="Tutup notifikasi" class="text-[#B91C1C] hover:text-[#1F1B16] u-transition cursor-pointer">
+                        <x-unslop-icon name="x" />
+                    </button>
+                </div>
+            @endif
         </div>
     @endif
 
-    <!-- Main Content Area -->
-    <main class="flex-grow">
+    <main class="flex-1">
         @yield('content')
     </main>
 
-    <!-- Clean E-Commerce Footer -->
-    <footer class="bg-white border-t border-[#EAEAEA] mt-24">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-                <!-- Col 1: Brand & Contact -->
+    <footer class="bg-[#FDFBF7] border-t border-[#E6E0D6] mt-auto">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-8 pt-16 pb-12 space-y-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
                 <div class="space-y-3">
                     <div class="flex items-center select-none">
                         <img src="{{ asset('images/brand/reloo-horizontal.png') }}" alt="Reloo" class="h-6 w-auto object-contain">
                     </div>
-                    <p class="text-xs text-[#52525B] leading-relaxed">
-                        Marketplace e-commerce produk pilihan dan preloved berkualitas.
+                    <p class="text-[13px] leading-[20px] text-[#5E554A]">
+                        Marketplace barang preloved untuk sepatu, tas, jam tangan, elektronik, dan pakaian dengan informasi grade kondisi yang jelas
                     </p>
-                    <div class="text-xs text-[#71717A]">
-                        CS WhatsApp: <span class="text-[#111111] font-medium">+62 812-3456-7890</span>
+                    <div class="flex items-center gap-2 text-[12px] leading-[16px]">
+                        <span class="text-[#7B7266]">WhatsApp</span>
+                        <span class="font-mono font-medium text-[#1F1B16]">+62 812-3456-7890</span>
                     </div>
                 </div>
 
-                <!-- Col 2: Kategori -->
-                <div>
-                    <h5 class="text-xs font-mono uppercase tracking-wider text-[#111111] mb-3">Kategori Produk</h5>
-                    <ul class="space-y-2 text-xs text-[#52525B]">
-                        <li><a href="{{ url('/catalog?category=sepatu') }}" class="hover:text-[#111111] transition-colors">Sepatu & Sneakers</a></li>
-                        <li><a href="{{ url('/catalog?category=tas') }}" class="hover:text-[#111111] transition-colors">Tas & Ransel</a></li>
-                        <li><a href="{{ url('/catalog?category=jam-tangan') }}" class="hover:text-[#111111] transition-colors">Jam Tangan</a></li>
-                        <li><a href="{{ url('/catalog?category=elektronik') }}" class="hover:text-[#111111] transition-colors">Elektronik & Gadget</a></li>
-                        <li><a href="{{ url('/catalog?category=pakaian') }}" class="hover:text-[#111111] transition-colors">Pakaian</a></li>
+                <div class="space-y-3">
+                    <h5 class="text-[13px] leading-[20px] font-medium text-[#1F1B16]">Kategori</h5>
+                    <ul class="space-y-2 text-[13px] leading-[20px] text-[#5E554A]">
+                        <li><a href="{{ url('/catalog?category=sepatu') }}" class="hover:text-[#1F1B16] u-transition">Sepatu</a></li>
+                        <li><a href="{{ url('/catalog?category=tas') }}" class="hover:text-[#1F1B16] u-transition">Tas</a></li>
+                        <li><a href="{{ url('/catalog?category=jam-tangan') }}" class="hover:text-[#1F1B16] u-transition">Jam tangan</a></li>
+                        <li><a href="{{ url('/catalog?category=elektronik') }}" class="hover:text-[#1F1B16] u-transition">Elektronik</a></li>
+                        <li><a href="{{ url('/catalog?category=pakaian') }}" class="hover:text-[#1F1B16] u-transition">Pakaian</a></li>
                     </ul>
                 </div>
 
-                <!-- Col 3: Layanan Pelanggan -->
-                <div>
-                    <h5 class="text-xs font-mono uppercase tracking-wider text-[#111111] mb-3">Layanan & Bantuan</h5>
-                    <ul class="space-y-2 text-xs text-[#52525B]">
-                        <li><a href="{{ url('/catalog') }}" class="hover:text-[#111111] transition-colors">Katalog Belanja</a></li>
-                        <li><a href="{{ url('/cart') }}" class="hover:text-[#111111] transition-colors">Keranjang Belanja</a></li>
-                        <li><a href="{{ url('/orders') }}" class="hover:text-[#111111] transition-colors">Pelacakan Pesanan</a></li>
-                        <li><a href="{{ url('/profile') }}" class="hover:text-[#111111] transition-colors">Akun & Alamat</a></li>
+                <div class="space-y-3">
+                    <h5 class="text-[13px] leading-[20px] font-medium text-[#1F1B16]">Layanan</h5>
+                    <ul class="space-y-2 text-[13px] leading-[20px] text-[#5E554A]">
+                        <li><a href="{{ url('/catalog') }}" class="hover:text-[#1F1B16] u-transition">Katalog belanja</a></li>
+                        <li><a href="{{ url('/cart') }}" class="hover:text-[#1F1B16] u-transition">Keranjang belanja</a></li>
+                        <li><a href="{{ url('/orders') }}" class="hover:text-[#1F1B16] u-transition">Pelacakan pesanan</a></li>
+                        <li><a href="{{ url('/profile') }}" class="hover:text-[#1F1B16] u-transition">Akun dan alamat</a></li>
                     </ul>
                 </div>
 
-                <!-- Col 4: Informasi Toko -->
-                <div>
-                    <h5 class="text-xs font-mono uppercase tracking-wider text-[#111111] mb-3">Tentang Reloo</h5>
-                    <ul class="space-y-2 text-xs text-[#52525B]">
-                        <li><a href="{{ url('/catalog') }}" class="hover:text-[#111111] transition-colors">Katalog</a></li>
-                        <li><a href="{{ url('/cart') }}" class="hover:text-[#111111] transition-colors">Keranjang</a></li>
-                        <li><a href="{{ url('/catalog') }}" class="hover:text-[#111111] transition-colors">Bantuan</a></li>
+                <div class="space-y-3">
+                    <h5 class="text-[13px] leading-[20px] font-medium text-[#1F1B16]">Tentang Reloo</h5>
+                    <ul class="space-y-2 text-[13px] leading-[20px] text-[#5E554A]">
+                        <li><a href="{{ url('/#koleksi-terbaru') }}" class="hover:text-[#1F1B16] u-transition">Koleksi terbaru</a></li>
+                        <li><a href="{{ url('/catalog') }}" class="hover:text-[#1F1B16] u-transition">Grade kondisi</a></li>
+                        <li><a href="{{ url('/orders') }}" class="hover:text-[#1F1B16] u-transition">Bantuan</a></li>
                     </ul>
                 </div>
             </div>
 
-            <!-- Bottom Colophon Strip -->
-            <div class="border-t border-[#EAEAEA] pt-6 flex flex-col md:flex-row items-center justify-between text-xs text-[#71717A] gap-4">
-                <p class="font-mono text-[11px]">&copy; {{ date('Y') }} RELOO. ALL RIGHTS RESERVED.</p>
-                <div class="flex items-center gap-6 text-xs">
-                    <a href="{{ url('/catalog') }}" class="hover:text-[#111111] transition-colors">Katalog</a>
-                    <a href="{{ url('/cart') }}" class="hover:text-[#111111] transition-colors">Keranjang</a>
-                    <span class="font-mono text-[10px] text-[#A1A1AA]">ID / IDR</span>
+            <div class="border-t border-[#E6E0D6] pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="font-mono text-[12px] leading-[16px] text-[#7B7266]">&copy; {{ date('Y') }} Reloo</p>
+                <div class="flex items-center gap-6 text-[12px] leading-[16px] text-[#7B7266]">
+                    <a href="{{ url('/catalog') }}" class="hover:text-[#1F1B16] u-transition">Katalog</a>
+                    <a href="{{ url('/cart') }}" class="hover:text-[#1F1B16] u-transition">Keranjang</a>
+                    <span class="font-mono text-[#7B7266]">IDR</span>
                 </div>
             </div>
-
         </div>
     </footer>
 
+    <script>
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) {
+                return;
+            }
+            const active = document.activeElement;
+            const tag = active ? active.tagName : '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (active && active.isContentEditable)) {
+                return;
+            }
+            const searchInput = document.getElementById('store-search-input');
+            if (searchInput) {
+                event.preventDefault();
+                searchInput.focus();
+                searchInput.select();
+            }
+        });
+    </script>
     @stack('scripts')
 </body>
 </html>

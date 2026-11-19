@@ -2,259 +2,173 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Invoice: {{ $order->order_number }} · Reloo</title>
     <link rel="icon" type="image/png" href="{{ asset('images/brand/reloo-icon.png') }}">
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600|instrument-serif:400|geist-mono:400,500,600" rel="stylesheet" />
+
+    @fonts
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
     <style>
-        :root {
-            --color-ink: #111111;
-            --color-rule: #EAEAEA;
-            --color-subtle: #F7F6F3;
-        }
-        body {
-            font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            color: var(--color-ink);
-            background: #FFFFFF;
-            margin: 0;
-            padding: 40px;
-            font-size: 12px;
-            line-height: 1.6;
-            -webkit-font-smoothing: antialiased;
-        }
-        .invoice-box {
-            max-width: 820px;
-            margin: auto;
-            padding: 36px;
-            border: 1px solid var(--color-rule);
-            border-radius: 6px;
-        }
-        .header-table {
-            width: 100%;
-            margin-bottom: 28px;
-            border-bottom: 1px solid var(--color-rule);
-            padding-bottom: 20px;
-        }
-        .logo-wordmark {
-            font-size: 24px;
-            font-weight: 900;
-            letter-spacing: -0.03em;
-            color: #111111;
-            display: inline-flex;
-            align-items: center;
-        }
-        .dot-violet {
-            display: inline-block;
-            width: 9px;
-            height: 9px;
-            border-radius: 50%;
-            background-color: #6828FF;
-            margin: 0 2px 0 3px;
-        }
-        .dot-pink {
-            display: inline-block;
-            width: 9px;
-            height: 9px;
-            border-radius: 50%;
-            background-color: #FA26A0;
-        }
-        .invoice-title {
-            text-align: right;
-            vertical-align: top;
-        }
-        .invoice-title h2 {
-            margin: 0 0 4px 0;
-            font-family: 'Instrument Serif', Georgia, serif;
-            font-size: 24px;
-            font-weight: normal;
-            letter-spacing: -0.02em;
-        }
-        .mono {
-            font-family: 'Geist Mono', Menlo, monospace;
-            font-variant-numeric: tabular-nums;
-        }
-        .details-table {
-            width: 100%;
-            margin-bottom: 28px;
-            border-collapse: collapse;
-        }
-        .details-table td {
-            padding: 12px 14px;
-            vertical-align: top;
-            border: 1px solid var(--color-rule);
-            background: var(--color-subtle);
-            border-radius: 4px;
-        }
-        .items-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 24px;
-        }
-        .items-table th {
-            background: var(--color-subtle);
-            border-top: 1px solid var(--color-rule);
-            border-bottom: 1px solid var(--color-rule);
-            padding: 10px 12px;
-            font-family: 'Geist Mono', monospace;
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #71717A;
-        }
-        .items-table td {
-            padding: 12px;
-            border-bottom: 1px solid var(--color-rule);
-        }
-        .totals-table {
-            width: 320px;
-            margin-left: auto;
-            border-collapse: collapse;
-            margin-bottom: 30px;
-        }
-        .totals-table td {
-            padding: 6px 10px;
-        }
-        .grand-total {
-            font-size: 15px;
-            font-weight: 700;
-            border-top: 1px solid var(--color-rule);
-            border-bottom: 1px solid var(--color-rule);
-            background: var(--color-subtle);
-        }
-        .print-btn {
-            padding: 8px 16px;
-            background: #111111;
-            color: #FFFFFF;
-            border: none;
-            border-radius: 5px;
-            font-size: 11px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: background 150ms;
-        }
-        .print-btn:hover {
-            background: #27272A;
-        }
-        .verification-stamp {
-            display: inline-block;
-            border: 1px dashed #26542A;
-            background: #EDF3EC;
-            color: #26542A;
-            padding: 6px 12px;
-            border-radius: 4px;
-            font-family: 'Geist Mono', monospace;
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
         @media print {
-            body { padding: 0; }
-            .invoice-box { border: none; padding: 0; }
-            .no-print { display: none; }
+            body {
+                background-color: #FFFFFF !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .invoice-sheet {
+                border: none !important;
+                border-radius: 0 !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+            .no-print {
+                display: none !important;
+            }
         }
     </style>
 </head>
-<body>
-    <div class="invoice-box">
-        <div class="no-print" style="margin-bottom: 24px; text-align: right;">
-            <button onclick="window.print()" class="print-btn">
-                Cetak Dokumen Invoice
+<body class="bg-[#F7F4EE] text-[#1F1B16] font-sans antialiased p-4 sm:p-10 min-h-screen">
+    @php
+        $addr = is_array($order->shipping_address) ? $order->shipping_address : json_decode($order->shipping_address, true);
+        $gatewayLabel = match ($order->payment?->payment_gateway) {
+            'qrisly' => 'QRIS',
+            'manual_transfer' => 'Transfer manual',
+            default => $order->payment?->payment_gateway ?? '-',
+        };
+        $payStatusLabel = $order->payment?->payment_status_dot['label'] ?? '-';
+        $payStatusText = $order->payment?->payment_status_dot['text_color'] ?? '#5E554A';
+        $hashId = substr(md5($order->order_number . $order->created_at), 0, 16);
+    @endphp
+
+    <div class="invoice-sheet max-w-[820px] mx-auto bg-[#FDFBF7] border border-[#E6E0D6] rounded-[16px] p-6 sm:p-9 space-y-6">
+
+        <!-- Print Button Row -->
+        <div class="no-print flex justify-end">
+            <button type="button" onclick="window.print()" class="u-btn u-btn-warm-primary h-9 px-4 text-[12px]">
+                <x-unslop-icon name="printer" :size="16" />
+                <span>Cetak invoice</span>
             </button>
         </div>
 
-        <table class="header-table">
-            <tr>
-                <td style="vertical-align: top;">
-                    <div class="logo-wordmark">
-                        REL<span class="dot-violet"></span><span class="dot-pink"></span>
-                    </div>
-                    <div style="font-size: 10px; font-family: 'Geist Mono', monospace; text-transform: uppercase; color: #71717A; margin-top: 4px;">
-                        PASAR BARANG TERKURASI · 10-TITIK VERIFIKASI
-                    </div>
-                    <div style="font-size: 11px; color: #52525B; margin-top: 2px;">PT Reloo Marketplace Indonesia</div>
-                </td>
-                <td class="invoice-title">
-                    <h2>INVOICE RESMI</h2>
-                    <div class="mono" style="font-size: 12px; font-weight: 600;">{{ $order->order_number }}</div>
-                    <div class="mono" style="font-size: 11px; color: #71717A; margin-top: 2px;">Tanggal: {{ $order->created_at->format('d/m/Y H:i') }} WIB</div>
-                </td>
-            </tr>
-        </table>
-
-        @php
-            $addr = is_array($order->shipping_address) ? $order->shipping_address : json_decode($order->shipping_address, true);
-        @endphp
-        <table class="details-table">
-            <tr>
-                <td style="width: 50%;">
-                    <div class="mono" style="font-size: 10px; text-transform: uppercase; color: #71717A; margin-bottom: 4px;">PENGIRIMAN DITUJUKAN KEPADA:</div>
-                    <strong>{{ $addr['recipient_name'] ?? '-' }}</strong> <span class="mono" style="color: #71717A;">({{ $addr['phone_number'] ?? '-' }})</span><br>
-                    <span style="color: #52525B;">
-                        {{ $addr['address_line'] ?? '-' }}<br>
-                        {{ $addr['city_name'] ?? '-' }}, {{ $addr['province_name'] ?? '-' }} {{ $addr['postal_code'] ?? '-' }}
-                    </span>
-                </td>
-                <td style="width: 50%;">
-                    <div class="mono" style="font-size: 10px; text-transform: uppercase; color: #71717A; margin-bottom: 4px;">LOGISTIK & STATUS PEMBAYARAN:</div>
-                    Kurir: <strong>{{ $order->shipment ? $order->shipment->courier_name : '-' }}</strong> ({{ $order->shipment ? $order->shipment->courier_service : '-' }})<br>
-                    Resi: <span class="mono"><strong>{{ $order->shipment && $order->shipment->tracking_number ? $order->shipment->tracking_number : 'Menunggu Input Resi' }}</strong></span><br>
-                    Metode Bayar: <span class="mono">{{ strtoupper($order->payment ? $order->payment->payment_gateway : '-') }}</span> · Status: <span class="mono">{{ strtoupper($order->payment ? $order->payment->payment_status : '-') }}</span>
-                </td>
-            </tr>
-        </table>
-
-        <table class="items-table">
-            <thead>
-                <tr>
-                    <th style="text-align: left;">Rincian Barang</th>
-                    <th style="text-align: right;">Harga Satuan</th>
-                    <th style="text-align: center;">Jumlah</th>
-                    <th style="text-align: right;">Subtotal</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($order->items as $item)
-                    <tr>
-                        <td>
-                            <strong>{{ $item->product_name }}</strong>
-                            <div class="mono" style="font-size: 10px; color: #71717A;">Berat: {{ $item->weight_grams }}g</div>
-                        </td>
-                        <td class="mono" style="text-align: right;">{{ $item->formatted_price }}</td>
-                        <td class="mono" style="text-align: center;">{{ $item->quantity }}</td>
-                        <td class="mono" style="text-align: right; font-weight: 600;">{{ $item->formatted_subtotal }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-
-        <table class="totals-table">
-            <tr>
-                <td style="color: #52525B;">Subtotal Produk:</td>
-                <td class="mono" style="text-align: right;">Rp {{ number_format($order->items_total, 0, ',', '.') }}</td>
-            </tr>
-            <tr>
-                <td style="color: #52525B;">Biaya Pengiriman:</td>
-                <td class="mono" style="text-align: right;">Rp {{ number_format($order->shipping_cost, 0, ',', '.') }}</td>
-            </tr>
-            <tr class="grand-total">
-                <td>Total Pembayaran:</td>
-                <td class="mono" style="text-align: right;">{{ $order->formatted_grand_total }}</td>
-            </tr>
-        </table>
-
-        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--color-rule);">
-            <div>
-                <span class="verification-stamp">
-                    DOKUMEN RESMI TERVERIFIKASI
-                </span>
-                <p style="font-size: 10px; color: #71717A; margin-top: 6px; margin-bottom: 0;">
-                    Dokumen ini adalah bukti transaksi sah yang diterbitkan oleh sistem komputerisasi Reloo.
+        <!-- Header -->
+        <div class="pb-5 border-b border-[#E6E0D6] flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="space-y-1">
+                <div class="inline-flex items-center gap-1 select-none">
+                    <span class="font-sans font-semibold text-[24px] leading-[28px] tracking-[-0.6px] text-[#1F1B16]">REL</span>
+                    <span class="inline-block w-[9px] h-[9px] rounded-full bg-[#5B21E6]"></span>
+                    <span class="inline-block w-[9px] h-[9px] rounded-full bg-[#FA26A0]"></span>
+                </div>
+                <p class="font-mono text-[11px] leading-[16px] text-[#7B7266]">
+                    Marketplace preloved &middot; Indonesia
+                </p>
+                <p class="text-[12px] leading-[16px] text-[#5E554A]">
+                    PT Reloo Marketplace Indonesia
                 </p>
             </div>
-            <div class="mono" style="font-size: 10px; color: #A1A1AA; text-align: right;">
-                HASH-ID: {{ substr(md5($order->order_number . $order->created_at), 0, 16) }}
+
+            <div class="sm:text-right space-y-1">
+                <h1 class="font-serif text-[28px] leading-[32px] tracking-[-0.4px] text-[#1F1B16]">
+                    Invoice resmi
+                </h1>
+                <p class="font-mono text-[13px] leading-[20px] font-medium text-[#1F1B16] tabular-nums">
+                    {{ $order->order_number }}
+                </p>
+                <p class="font-mono text-[11px] leading-[16px] text-[#7B7266] tabular-nums">
+                    Tanggal {{ $order->created_at->format('d/m/Y H:i') }} WIB
+                </p>
             </div>
         </div>
+
+        <!-- Equal-height 2-col #F7F4EE Metadata Table -->
+        <div class="bg-[#F7F4EE] border border-[#E6E0D6] rounded-[12px] overflow-hidden grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#E6E0D6]">
+            <div class="p-4 min-h-[112px] space-y-1">
+                <p class="text-[11px] leading-[16px] font-medium text-[#7B7266]">Pengiriman ditujukan kepada</p>
+                <p class="text-[13px] leading-[20px] font-medium text-[#1F1B16]">
+                    {{ $addr['recipient_name'] ?? '-' }} &middot; <span class="font-mono tabular-nums">{{ $addr['phone_number'] ?? '-' }}</span>
+                </p>
+                <p class="text-[12px] leading-[19px] text-[#5E554A]">
+                    {{ $addr['address_line'] ?? '-' }}<br>
+                    {{ !empty($addr['district_name']) ? $addr['district_name'] . ', ' : '' }}{{ $addr['city_name'] ?? '-' }}, {{ $addr['province_name'] ?? '-' }} {{ $addr['postal_code'] ?? '-' }}
+                </p>
+            </div>
+
+            <div class="p-4 min-h-[112px] space-y-1">
+                <p class="text-[11px] leading-[16px] font-medium text-[#7B7266]">Logistik dan status pembayaran</p>
+                <p class="text-[12px] leading-[19px] text-[#1F1B16]">
+                    Kurir: {{ $order->shipment ? $order->shipment->courier_name : '-' }} &middot; {{ $order->shipment ? $order->shipment->courier_service : '-' }}
+                </p>
+                <p class="font-mono text-[12px] leading-[19px] font-medium text-[#1F1B16] tabular-nums">
+                    Resi: {{ $order->shipment && $order->shipment->tracking_number ? $order->shipment->tracking_number : 'Menunggu input resi' }}
+                </p>
+                <p class="font-mono text-[12px] leading-[19px] font-medium" style="color: {{ $payStatusText }};">
+                    Pembayaran: {{ $gatewayLabel }} &middot; {{ $payStatusLabel }}
+                </p>
+            </div>
+        </div>
+
+        <!-- 4-column Items Table -->
+        <div class="overflow-x-auto">
+            <table class="w-full border-collapse">
+                <thead>
+                    <tr class="bg-[#F7F4EE] border-y border-[#E6E0D6]">
+                        <th class="py-2.5 px-3 text-left text-[12px] leading-[16px] font-medium text-[#7B7266]">Rincian barang</th>
+                        <th class="py-2.5 px-3 text-right text-[12px] leading-[16px] font-medium text-[#7B7266] w-[128px]">Harga satuan</th>
+                        <th class="py-2.5 px-3 text-center text-[12px] leading-[16px] font-medium text-[#7B7266] w-[72px]">Jumlah</th>
+                        <th class="py-2.5 px-3 text-right text-[12px] leading-[16px] font-medium text-[#7B7266] w-[128px]">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E6E0D6]">
+                    @foreach($order->items as $item)
+                        <tr>
+                            <td class="py-3.5 px-3">
+                                <p class="text-[13px] leading-[20px] font-medium text-[#1F1B16]">{{ $item->product_name }}</p>
+                                <p class="font-mono text-[11px] leading-[16px] text-[#7B7266] tabular-nums">Berat {{ number_format($item->weight_grams, 0, ',', '.') }} g</p>
+                            </td>
+                            <td class="py-3.5 px-3 text-right font-mono text-[13px] leading-[20px] text-[#1F1B16] tabular-nums">{{ $item->formatted_price }}</td>
+                            <td class="py-3.5 px-3 text-center font-mono text-[13px] leading-[20px] text-[#1F1B16] tabular-nums">{{ $item->quantity }}</td>
+                            <td class="py-3.5 px-3 text-right font-mono text-[13px] leading-[20px] font-medium text-[#1F1B16] tabular-nums">{{ $item->formatted_subtotal }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Right-aligned Totals Table (336px) -->
+        <div class="flex justify-end">
+            <div class="w-full sm:w-[336px] space-y-1">
+                <div class="py-1.5 px-3 flex items-center justify-between text-[13px] leading-[20px]">
+                    <span class="text-[#5E554A]">Subtotal produk</span>
+                    <span class="font-mono text-[#1F1B16] tabular-nums">Rp {{ number_format($order->items_total, 0, ',', '.') }}</span>
+                </div>
+                <div class="py-1.5 px-3 flex items-center justify-between text-[13px] leading-[20px]">
+                    <span class="text-[#5E554A]">Biaya pengiriman</span>
+                    <span class="font-mono text-[#1F1B16] tabular-nums">Rp {{ number_format($order->shipping_cost, 0, ',', '.') }}</span>
+                </div>
+                <div class="py-2.5 px-3 rounded-[8px] bg-[#F7F4EE] border border-[#E6E0D6] flex items-center justify-between">
+                    <span class="text-[14px] leading-[20px] font-medium text-[#1F1B16]">Total pembayaran</span>
+                    <span class="font-mono text-[16px] leading-[20px] font-medium text-[#1F1B16] tabular-nums">{{ $order->formatted_grand_total }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer: Verification Stamp + Hash -->
+        <div class="pt-5 border-t border-[#E6E0D6] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div class="space-y-2">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-[6px] bg-[#ECF7F0] border border-dashed border-[#15803D] text-[#15803D]">
+                    <x-unslop-icon name="shield_check" :size="16" class="text-[#15803D]" />
+                    <span class="font-mono text-[11px] leading-[16px] font-medium">Dokumen resmi terverifikasi</span>
+                </div>
+                <p class="text-[11px] leading-[16px] text-[#7B7266]">
+                    Bukti transaksi sah yang diterbitkan otomatis oleh sistem Reloo
+                </p>
+            </div>
+
+            <span class="font-mono text-[11px] leading-[16px] text-[#7B7266] tabular-nums">
+                Hash {{ $hashId }}
+            </span>
+        </div>
+
     </div>
 </body>
 </html>
