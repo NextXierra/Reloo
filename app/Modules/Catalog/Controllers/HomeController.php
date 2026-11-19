@@ -18,6 +18,7 @@ class HomeController extends Controller
         $featuredProducts = Product::with(['category', 'primaryImage'])
             ->where('is_active', true)
             ->latest()
+            ->orderBy('id')
             ->take(8)
             ->get();
 

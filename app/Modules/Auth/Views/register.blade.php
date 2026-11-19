@@ -1,78 +1,124 @@
 @extends('layouts.store')
 
-@section('title', 'Daftar Akun Baru · Reloo')
+@section('title', 'Buat Akun Reloo · Reloo')
 
 @section('content')
-<div class="py-16 px-4 max-w-md mx-auto">
-    <div class="bg-white rounded-[6px] p-8 border border-[#EAEAEA]">
-        <!-- Brand Header -->
-        <div class="text-center mb-8">
-            <div class="mb-4 flex justify-center select-none">
-                <img src="{{ asset('images/brand/reloo-horizontal.png') }}" alt="Reloo" class="h-6 sm:h-7 w-auto object-contain mx-auto">
+<div class="max-w-[448px] mx-auto px-4 sm:px-0 pt-16 pb-24">
+    <div class="bg-[#FDFBF7] border border-[#E6E0D6] rounded-[16px] p-8 flex flex-col gap-6">
+
+        <div class="flex flex-col items-center gap-2 text-center">
+            <div class="pb-2 select-none">
+                <img src="{{ asset('images/brand/reloo-horizontal.png') }}" alt="Reloo" class="h-6 w-auto object-contain">
             </div>
-            <h1 class="font-serif text-2xl text-[#111111] tracking-tight">Daftar Akun Baru</h1>
-            <p class="text-xs text-[#52525B] mt-1">Mulai belanja dan temukan barang preloved terkurasi.</p>
+            <h1 class="font-serif text-[28px] leading-[32px] tracking-[-0.4px] text-[#1F1B16]">
+                Buat akun Reloo
+            </h1>
+            <p class="text-[13px] leading-[20px] text-[#7B7266]">
+                Simpan alamat pengiriman dan pantau pesanan kurasi Anda
+            </p>
         </div>
 
-        <!-- Form -->
-        <form method="POST" action="{{ route('register') }}" class="space-y-4">
+        <form method="POST" action="{{ route('register') }}" class="flex flex-col gap-4">
             @csrf
 
-            <!-- Name -->
             <div>
-                <label for="name" class="block text-xs font-mono uppercase tracking-wider text-[#71717A] mb-1">Nama Lengkap</label>
-                <input type="text" id="name" name="name" value="{{ old('name') }}" required autofocus placeholder="Budi Santoso" class="h-11 w-full px-3.5 text-xs bg-[#F7F6F3] border border-[#EAEAEA] rounded-[5px] text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111] transition-colors @error('name') border-[#F8C8CA] bg-[#FDEBEC] @enderror">
+                <label for="name" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
+                    Nama lengkap
+                </label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value="{{ old('name') }}"
+                    required
+                    autofocus
+                    placeholder="Budi Santoso"
+                    class="w-full h-11 px-3 bg-[#EFE9DF] border rounded-[8px] text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition @error('name') border-[#B91C1C] bg-[#FDF0F0] @else border-[#E6E0D6] @enderror"
+                >
                 @error('name')
-                    <p class="text-[#8C2220] font-mono text-[11px] mt-1">{{ $message }}</p>
+                    <p class="text-[#B91C1C] font-mono text-[11px] leading-[16px] mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
-            <!-- Email -->
             <div>
-                <label for="email" class="block text-xs font-mono uppercase tracking-wider text-[#71717A] mb-1">Alamat Email</label>
-                <input type="email" id="email" name="email" value="{{ old('email') }}" required placeholder="nama@domain.com" class="h-11 w-full px-3.5 text-xs bg-[#F7F6F3] border border-[#EAEAEA] rounded-[5px] text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111] transition-colors @error('email') border-[#F8C8CA] bg-[#FDEBEC] @enderror">
+                <label for="email" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
+                    Alamat email
+                </label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ old('email') }}"
+                    required
+                    placeholder="nama@domain.com"
+                    class="w-full h-11 px-3 bg-[#EFE9DF] border rounded-[8px] text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition @error('email') border-[#B91C1C] bg-[#FDF0F0] @else border-[#E6E0D6] @enderror"
+                >
                 @error('email')
-                    <p class="text-[#8C2220] font-mono text-[11px] mt-1">{{ $message }}</p>
+                    <p class="text-[#B91C1C] font-mono text-[11px] leading-[16px] mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
-            <!-- Phone -->
             <div>
-                <label for="phone" class="block text-xs font-mono uppercase tracking-wider text-[#71717A] mb-1">Nomor WhatsApp / HP</label>
-                <input type="tel" id="phone" name="phone" value="{{ old('phone') }}" required placeholder="08123456789" class="h-11 w-full px-3.5 text-xs bg-[#F7F6F3] border border-[#EAEAEA] rounded-[5px] text-[#111111] font-mono focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111] transition-colors @error('phone') border-[#F8C8CA] bg-[#FDEBEC] @enderror">
+                <label for="phone" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
+                    Nomor WhatsApp
+                </label>
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    value="{{ old('phone') }}"
+                    required
+                    placeholder="08123456789"
+                    class="w-full h-11 px-3 bg-[#EFE9DF] border rounded-[8px] font-mono text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition @error('phone') border-[#B91C1C] bg-[#FDF0F0] @else border-[#E6E0D6] @enderror"
+                >
                 @error('phone')
-                    <p class="text-[#8C2220] font-mono text-[11px] mt-1">{{ $message }}</p>
+                    <p class="text-[#B91C1C] font-mono text-[11px] leading-[16px] mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
-            <!-- Password -->
             <div>
-                <label for="password" class="block text-xs font-mono uppercase tracking-wider text-[#71717A] mb-1">Kata Sandi (Min. 6 Karakter)</label>
-                <input type="password" id="password" name="password" required placeholder="••••••••" class="h-11 w-full px-3.5 text-xs bg-[#F7F6F3] border border-[#EAEAEA] rounded-[5px] text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111] transition-colors @error('password') border-[#F8C8CA] bg-[#FDEBEC] @enderror">
+                <label for="password" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
+                    Kata sandi (minimal 6 karakter)
+                </label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    required
+                    placeholder="••••••••"
+                    class="w-full h-11 px-3 bg-[#EFE9DF] border rounded-[8px] text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition @error('password') border-[#B91C1C] bg-[#FDF0F0] @else border-[#E6E0D6] @enderror"
+                >
                 @error('password')
-                    <p class="text-[#8C2220] font-mono text-[11px] mt-1">{{ $message }}</p>
+                    <p class="text-[#B91C1C] font-mono text-[11px] leading-[16px] mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
-            <!-- Confirm Password -->
             <div>
-                <label for="password_confirmation" class="block text-xs font-mono uppercase tracking-wider text-[#71717A] mb-1">Konfirmasi Kata Sandi</label>
-                <input type="password" id="password_confirmation" name="password_confirmation" required placeholder="••••••••" class="h-11 w-full px-3.5 text-xs bg-[#F7F6F3] border border-[#EAEAEA] rounded-[5px] text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111] transition-colors">
+                <label for="password_confirmation" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
+                    Konfirmasi kata sandi
+                </label>
+                <input
+                    type="password"
+                    id="password_confirmation"
+                    name="password_confirmation"
+                    required
+                    placeholder="••••••••"
+                    class="w-full h-11 px-3 bg-[#EFE9DF] border border-[#E6E0D6] rounded-[8px] text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition"
+                >
             </div>
 
-            <!-- Submit -->
-            <button type="submit" class="h-11 w-full rounded-[5px] font-medium bg-[#111111] hover:bg-[#27272A] text-white text-xs transition-colors whitespace-nowrap">
-                Daftar Akun Sekarang &rarr;
+            <button type="submit" class="u-btn u-btn-warm-primary h-11 w-full text-[14px]">
+                Buat akun
             </button>
         </form>
 
-        <!-- Footer Link -->
-        <div class="mt-6 text-center text-xs text-[#71717A]">
-            Sudah memiliki akun Reloo? 
-            <a href="{{ route('login') }}" class="text-[#111111] font-medium underline">
-                Masuk ke Akun
+        <div class="flex items-center justify-center gap-1.5 text-[13px] leading-[20px]">
+            <span class="text-[#7B7266]">Sudah punya akun?</span>
+            <a href="{{ route('login') }}" class="font-medium text-[#5B21E6] underline hover:text-[#4C1AC4] u-transition">
+                Masuk
             </a>
         </div>
+
     </div>
 </div>
 @endsection

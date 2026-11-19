@@ -3,18 +3,19 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use App\Modules\Auth\Models\UserAddress;
 use App\Modules\Cart\Models\CartItem;
 use App\Modules\Cart\Services\CartService;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Order\Models\Order;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class MarketplaceAcceptanceTest extends TestCase
@@ -24,7 +25,7 @@ class MarketplaceAcceptanceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);
+        $this->withoutMiddleware(ValidateCsrfToken::class);
         // Seed initial database
         $this->seed(DatabaseSeeder::class);
     }
@@ -38,7 +39,7 @@ class MarketplaceAcceptanceTest extends TestCase
         $this->assertDatabaseHas('users', ['email' => 'user@reloo.id', 'role' => 'customer']);
         $this->assertGreaterThanOrEqual(5, Category::count());
         $this->assertGreaterThanOrEqual(8, Product::count());
-        $this->assertFalse(Schema::hasTable('cms_pages'), "Tabel cms_pages harus dieliminasi total.");
+        $this->assertFalse(Schema::hasTable('cms_pages'), 'Tabel cms_pages harus dieliminasi total.');
     }
 
     /**
@@ -95,20 +96,25 @@ class MarketplaceAcceptanceTest extends TestCase
         $response->assertDontSee('grapesjs');
         $response->assertDontSee('reloo-gjs-blocks.js');
 
-        // Verify user requested removals (Image #1, #2, #3, #4)
+        // Verify legacy removals
         $response->assertDontSee('⌘K');
         $response->assertDontSee('[01] VERIFIKASI FISIK');
         $response->assertDontSee('MANIFESTO KURASI RELOO');
         $response->assertDontSee('hero-carousel-counter');
         $response->assertDontSee('hero-prev-btn');
         $response->assertDontSee('hero-next-btn');
+        $response->assertDontSee('hero-carousel');
+        $response->assertDontSee('hero-slide');
+        $response->assertDontSee('hero-carousel-indicators');
 
-        // Verify wide buttonless Hero Banner products carousel
-        $response->assertSee('hero-carousel');
-        $response->assertSee('hero-slide');
-        $response->assertSee('hero-carousel-indicators');
+        // Verify Unslop Hero Scene & Grade Seal
+        $response->assertSee('images/unslop_hero_scene.png');
+        $response->assertSee('Barang pilihan yang teruji keasliannya');
+        $response->assertSee('Jelajahi katalog');
+        $response->assertSee('Cara kurasi');
+        $response->assertSee('Grade ');
 
-        $activeProduct = Product::where('is_active', true)->first();
+        $activeProduct = Product::where('is_active', true)->latest()->orderBy('id')->first();
         if ($activeProduct) {
             $response->assertSee($activeProduct->name);
         }
@@ -155,7 +161,7 @@ class MarketplaceAcceptanceTest extends TestCase
         $this->assertEquals(2, CartItem::where('user_id', $customer->id)->where('product_id', $product->id)->value('quantity'));
 
         // Coba tambah lagi melebihi stok (harus ditolak validasi)
-        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $this->expectException(ValidationException::class);
         $cartService->addItem($product->id, 1, $customer->id);
     }
 
