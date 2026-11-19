@@ -99,7 +99,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Jam Tangan',
                 'slug' => 'jam-tangan',
                 'description' => 'Jam tangan mewah, analog klasik, dan smartwatch koleksi terbaik.',
-                'image_path' => 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=600&q=80',
+                'image_path' => 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=600&q=80',
             ],
             [
                 'name' => 'Elektronik',
@@ -293,7 +293,7 @@ class DatabaseSeeder extends Seeder
                 'stock' => 2,
                 'description' => "Jam tangan mekanik otomatis Seiko 5 Sports dial hitam klasik.\n\nKondisi 9.5/10 (Seperti Baru). Kaliber 4R36 power reserve 41 jam, bezel rotating lancar, kaca hardlex mulus tanpa baret, fullset box dan kartu garansi.",
                 'images' => [
-                    'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=800&q=80',
+                    'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=800&q=80',
                 ],
             ],
             [
@@ -692,7 +692,7 @@ class DatabaseSeeder extends Seeder
                     'payment_type' => 'mandiri_transfer',
                     'transaction_id' => null,
                     'payment_status' => 'waiting_verification',
-                    'payment_proof' => 'https://images.unsplash.com/photo-1554415707-9e49017a1420?auto=format&fit=crop&w=600&q=80',
+                    'payment_proof' => '/images/demo/payment-proof-rlo-7840.png',
                     'paid_at' => null,
                 ],
                 'customer_note' => 'Sudah ditransfer dari rekening an Siti Rahmawati.',

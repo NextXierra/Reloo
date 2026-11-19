@@ -113,6 +113,11 @@ class OrderPayment extends Model
             return $this->payment_proof;
         }
 
-        return asset('storage/' . ltrim($this->payment_proof, '/'));
+        $trimmed = ltrim($this->payment_proof, '/');
+        if (str_starts_with($trimmed, 'images/')) {
+            return asset($trimmed);
+        }
+
+        return asset('storage/' . $trimmed);
     }
 }

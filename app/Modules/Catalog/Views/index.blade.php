@@ -151,7 +151,7 @@
         </aside>
 
         <!-- Product Grid -->
-        <main class="flex-1 min-w-0 w-full space-y-6">
+        <section class="flex-1 min-w-0 w-full space-y-6" aria-label="Daftar produk">
             @if($products->isEmpty())
                 <div class="bg-[#FDFBF7] rounded-[16px] p-12 border border-[#E6E0D6] text-center space-y-4">
                     <h3 class="font-serif text-[24px] leading-[28px] text-[#1F1B16]">
@@ -181,7 +181,7 @@
                     {{ $products->links('catalog::partials.pagination-warm', ['itemLabel' => 'produk']) }}
                 </div>
             @endif
-        </main>
+        </section>
 
     </div>
 </div>
