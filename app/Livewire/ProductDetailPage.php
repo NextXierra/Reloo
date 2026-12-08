@@ -9,7 +9,7 @@ use Livewire\Component;
 use RuntimeException;
 
 /**
- * Product detail page with interactive gallery, Grade Seal, and add-to-cart.
+ * Product detail page with interactive gallery, Grade Seal, and add-to-cart / buy-now actions.
  */
 #[Layout('layouts.store')]
 class ProductDetailPage extends Component
@@ -60,9 +60,24 @@ class ProductDetailPage extends Component
         $this->reset(['feedback', 'errorMessage']);
 
         try {
-            $cart->add($this->product->fresh(), $this->quantity);
+            $qty = max(1, $this->quantity);
+            $cart->add($this->product->fresh(), $qty);
             $this->feedback = 'Produk ditambahkan ke keranjang belanja';
             $this->dispatch('cart-updated');
+        } catch (RuntimeException $e) {
+            $this->errorMessage = $e->getMessage();
+        }
+    }
+
+    public function buyNow(CartService $cart): void
+    {
+        $this->reset(['feedback', 'errorMessage']);
+
+        try {
+            $qty = max(1, $this->quantity);
+            $cart->add($this->product->fresh(), $qty);
+            $this->dispatch('cart-updated');
+            $this->redirectRoute('checkout', navigate: true);
         } catch (RuntimeException $e) {
             $this->errorMessage = $e->getMessage();
         }

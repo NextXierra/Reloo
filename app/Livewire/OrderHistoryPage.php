@@ -36,7 +36,7 @@ class OrderHistoryPage extends Component
     public function render()
     {
         $query = Auth::user()->orders()
-            ->with(['items', 'payment', 'shipment'])
+            ->with(['items.product.media', 'payment', 'shipment'])
             ->latest('id');
 
         if ($this->status !== '' && OrderStatus::tryFrom($this->status) !== null) {

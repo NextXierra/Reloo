@@ -4,17 +4,30 @@ namespace App\Livewire;
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /**
- * Customer address book CRUD and default address management.
+ * Unified customer profile & address book management page (1:1 to Reloo v1 Profil dan alamat).
  */
 #[Layout('layouts.store')]
-#[Title('Buku Alamat')]
+#[Title('Profil dan Alamat')]
 class AddressBookPage extends Component
 {
+    public string $profileName = '';
+
+    public string $profilePhone = '';
+
+    public string $currentPassword = '';
+
+    public string $newPassword = '';
+
+    public string $newPasswordConfirmation = '';
+
+    public ?string $profileFeedback = null;
+
     public ?int $editingId = null;
 
     public bool $showForm = false;
@@ -37,6 +50,52 @@ class AddressBookPage extends Component
 
     public ?string $feedback = null;
 
+    public function mount(): void
+    {
+        $user = Auth::user();
+        $this->profileName = $user->name;
+        $this->profilePhone = (string) ($user->phone ?? '');
+    }
+
+    public function updateProfile(): void
+    {
+        $this->profileFeedback = null;
+
+        $rules = [
+            'profileName' => ['required', 'string', 'max:255'],
+            'profilePhone' => ['nullable', 'string', 'max:30'],
+        ];
+
+        $changingPassword = trim($this->newPassword) !== '' || trim($this->currentPassword) !== '';
+        if ($changingPassword) {
+            $rules['currentPassword'] = ['required', 'current_password'];
+            $rules['newPassword'] = ['required', 'string', 'min:6', 'same:newPasswordConfirmation'];
+        }
+
+        $validated = $this->validate($rules, [], [
+            'profileName' => 'Nama lengkap',
+            'profilePhone' => 'Nomor WhatsApp',
+            'currentPassword' => 'Kata sandi saat ini',
+            'newPassword' => 'Kata sandi baru',
+            'newPasswordConfirmation' => 'Ulangi kata sandi baru',
+        ]);
+
+        $user = Auth::user();
+        $payload = [
+            'name' => $validated['profileName'],
+            'phone' => trim((string) ($validated['profilePhone'] ?? '')) !== '' ? $validated['profilePhone'] : null,
+        ];
+
+        if ($changingPassword) {
+            $payload['password'] = Hash::make($validated['newPassword']);
+        }
+
+        $user->update($payload);
+
+        $this->reset(['currentPassword', 'newPassword', 'newPasswordConfirmation']);
+        $this->profileFeedback = 'Profil berhasil diperbarui';
+    }
+
     public function openCreateForm(): void
     {
         $this->resetForm();
@@ -55,7 +114,7 @@ class AddressBookPage extends Component
         $this->recipientName = $address->recipient_name;
         $this->phoneNumber = $address->phone_number;
         $this->addressLine = $address->address_line;
-        $this->districtName = $address->district_name;
+        $this->districtName = (string) $address->district_name;
         $this->cityName = $address->city_name;
         $this->provinceName = $address->province_name;
         $this->postalCode = $address->postal_code;
@@ -76,14 +135,14 @@ class AddressBookPage extends Component
             'recipientName' => ['required', 'string', 'max:120'],
             'phoneNumber' => ['required', 'string', 'max:30'],
             'addressLine' => ['required', 'string', 'max:255'],
-            'districtName' => ['required', 'string', 'max:100'],
+            'districtName' => ['nullable', 'string', 'max:100'],
             'cityName' => ['required', 'string', 'max:100'],
             'provinceName' => ['required', 'string', 'max:100'],
             'postalCode' => ['required', 'string', 'max:12'],
             'isDefault' => ['boolean'],
         ], [], [
             'recipientName' => 'Nama penerima',
-            'phoneNumber' => 'Nomor telepon',
+            'phoneNumber' => 'Nomor telepon penerima',
             'addressLine' => 'Alamat lengkap',
             'districtName' => 'Kecamatan',
             'cityName' => 'Kota atau kabupaten',
@@ -104,7 +163,7 @@ class AddressBookPage extends Component
                 'recipient_name' => $validated['recipientName'],
                 'phone_number' => $validated['phoneNumber'],
                 'address_line' => $validated['addressLine'],
-                'district_name' => $validated['districtName'],
+                'district_name' => (string) ($validated['districtName'] ?? ''),
                 'city_name' => $validated['cityName'],
                 'province_name' => $validated['provinceName'],
                 'postal_code' => $validated['postalCode'],
@@ -177,12 +236,14 @@ class AddressBookPage extends Component
 
     public function render()
     {
-        $addresses = Auth::user()->addresses()
+        $user = Auth::user();
+        $addresses = $user->addresses()
             ->orderByDesc('is_default')
             ->latest('id')
             ->get();
 
         return view('livewire.address-book-page', [
+            'user' => $user,
             'addresses' => $addresses,
         ]);
     }

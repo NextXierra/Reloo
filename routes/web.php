@@ -30,6 +30,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/orders/{order}', OrderDetailPage::class)->name('orders.show');
     Route::get('/orders/{order}/invoice', [InvoiceController::class, 'download'])->name('orders.invoice');
 
+    Route::get('/profile', AddressBookPage::class)->name('profile');
+
     Route::redirect('settings', 'settings/profile');
 
     Volt::route('settings/profile', 'settings.profile')->name('settings.profile');

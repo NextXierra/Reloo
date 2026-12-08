@@ -15,7 +15,7 @@ use Livewire\WithPagination;
  * Searchable, filterable, sortable product catalog page.
  */
 #[Layout('layouts.store')]
-#[Title('Katalog')]
+#[Title('Katalog Belanja')]
 class CatalogPage extends Component
 {
     use WithPagination;
@@ -28,6 +28,12 @@ class CatalogPage extends Component
 
     #[Url(as: 'condition', except: '')]
     public string $condition = '';
+
+    #[Url(as: 'min_price', except: '')]
+    public string $minPrice = '';
+
+    #[Url(as: 'max_price', except: '')]
+    public string $maxPrice = '';
 
     #[Url(as: 'sort', except: 'newest')]
     public string $sort = 'newest';
@@ -52,9 +58,14 @@ class CatalogPage extends Component
         $this->resetPage();
     }
 
+    public function applyFilters(): void
+    {
+        $this->resetPage();
+    }
+
     public function resetFilters(): void
     {
-        $this->reset(['search', 'category', 'condition']);
+        $this->reset(['search', 'category', 'condition', 'minPrice', 'maxPrice']);
         $this->sort = 'newest';
         $this->resetPage();
     }
@@ -81,16 +92,38 @@ class CatalogPage extends Component
             $query->where('condition', $this->condition);
         }
 
+        $min = is_numeric(trim($this->minPrice)) ? (int) trim($this->minPrice) : null;
+        if ($min !== null && $min > 0) {
+            $query->where('price', '>=', $min);
+        }
+
+        $max = is_numeric(trim($this->maxPrice)) ? (int) trim($this->maxPrice) : null;
+        if ($max !== null && $max > 0) {
+            $query->where('price', '<=', $max);
+        }
+
         match ($this->sort) {
             'price_asc' => $query->orderBy('price', 'asc'),
             'price_desc' => $query->orderBy('price', 'desc'),
+            'name_asc' => $query->orderBy('name', 'asc'),
             default => $query->latest('id'),
         };
 
+        $categories = Category::query()
+            ->withCount(['products' => fn ($q) => $q->active()])
+            ->orderBy('id')
+            ->get(['id', 'name', 'slug']);
+
         return view('livewire.catalog-page', [
             'products' => $query->paginate(12),
-            'categories' => Category::query()->orderBy('name')->get(['id', 'name', 'slug']),
-            'conditions' => ProductCondition::cases(),
+            'categories' => $categories,
+            'activeCategory' => $this->category !== '' ? $categories->firstWhere('slug', $this->category) : null,
+            'hasActiveFilters' => $this->search !== ''
+                || $this->category !== ''
+                || $this->condition !== ''
+                || trim($this->minPrice) !== ''
+                || trim($this->maxPrice) !== ''
+                || $this->sort !== 'newest',
         ]);
     }
 }

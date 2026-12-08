@@ -79,7 +79,19 @@ class CheckoutPage extends Component
         $exists = Auth::user()->addresses()->whereKey($addressId)->exists();
         if ($exists) {
             $this->selectedAddressId = $addressId;
+            $this->showAddressForm = false;
             $this->errorMessage = null;
+        }
+    }
+
+    public function openAddressForm(): void
+    {
+        $this->showAddressForm = true;
+        if ($this->recipientName === '') {
+            $this->recipientName = Auth::user()->name;
+        }
+        if ($this->phoneNumber === '') {
+            $this->phoneNumber = (string) (Auth::user()->phone ?? '');
         }
     }
 
@@ -89,7 +101,7 @@ class CheckoutPage extends Component
             'recipientName' => ['required', 'string', 'max:120'],
             'phoneNumber' => ['required', 'string', 'max:30'],
             'addressLine' => ['required', 'string', 'max:255'],
-            'districtName' => ['required', 'string', 'max:100'],
+            'districtName' => ['nullable', 'string', 'max:100'],
             'cityName' => ['required', 'string', 'max:100'],
             'provinceName' => ['required', 'string', 'max:100'],
             'postalCode' => ['required', 'string', 'max:12'],
@@ -111,7 +123,7 @@ class CheckoutPage extends Component
                 'recipient_name' => $validated['recipientName'],
                 'phone_number' => $validated['phoneNumber'],
                 'address_line' => $validated['addressLine'],
-                'district_name' => $validated['districtName'],
+                'district_name' => (string) ($validated['districtName'] ?? ''),
                 'city_name' => $validated['cityName'],
                 'province_name' => $validated['provinceName'],
                 'postal_code' => $validated['postalCode'],

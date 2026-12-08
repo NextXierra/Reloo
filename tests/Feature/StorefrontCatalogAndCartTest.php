@@ -160,7 +160,13 @@ class StorefrontCatalogAndCartTest extends TestCase
                 'Red Wing Iron Ranger',
                 'Nike Air Max 270',
                 'Kanken Classic Ochre',
-            ]);
+            ])
+            ->set('minPrice', '1000000')
+            ->set('maxPrice', '2000000')
+            ->call('applyFilters')
+            ->assertSee('Nike Air Max 270')
+            ->assertDontSee('Kanken Classic Ochre')
+            ->assertDontSee('Red Wing Iron Ranger');
     }
 
     public function test_product_detail_page_renders_gallery_grade_seal_savings_and_adds_to_cart(): void
@@ -193,6 +199,11 @@ class StorefrontCatalogAndCartTest extends TestCase
             'product_id' => $this->midShoe->id,
             'quantity' => 2,
         ]);
+
+        Livewire::test(ProductDetailPage::class, ['product' => $this->cheapBag])
+            ->call('buyNow')
+            ->assertDispatched('cart-updated')
+            ->assertRedirect(route('checkout'));
     }
 
     public function test_cart_page_increment_decrement_remove_clear_and_stock_cap(): void

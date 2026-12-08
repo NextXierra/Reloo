@@ -6,11 +6,13 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
 use Livewire\Volt\Component;
 
-new #[Layout('components.layouts.auth')] class extends Component {
+new #[Layout('components.layouts.auth')] #[Title('Buat Akun Reloo')] class extends Component {
     public string $name = '';
     public string $email = '';
+    public string $phone = '';
     public string $password = '';
     public string $password_confirmation = '';
 
@@ -22,10 +24,14 @@ new #[Layout('components.layouts.auth')] class extends Component {
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
+            'phone' => ['nullable', 'string', 'max:30'],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
+        if (($validated['phone'] ?? '') === '') {
+            unset($validated['phone']);
+        }
 
         event(new Registered(($user = User::create($validated))));
 
@@ -36,62 +42,124 @@ new #[Layout('components.layouts.auth')] class extends Component {
 }; ?>
 
 <div class="flex flex-col gap-6">
-    <div class="flex flex-col gap-1 text-center">
-        <h1 class="font-serif text-[28px] leading-[34px] text-[#1F1B16]">Buat akun Reloo</h1>
-        <p class="text-[13px] text-[#5E554A]">Isi data diri Anda untuk mulai berbelanja</p>
+    <div class="flex flex-col items-center gap-2 text-center">
+        <div class="pb-2 select-none">
+            <img src="{{ asset('images/brand/reloo-horizontal.png') }}" alt="Reloo" class="h-6 w-auto object-contain" />
+        </div>
+        <h1 class="font-serif text-[28px] leading-[32px] tracking-[-0.4px] text-[#1F1B16]">
+            Buat akun Reloo
+        </h1>
+        <p class="text-[13px] leading-[20px] text-[#7B7266]">
+            Simpan alamat pengiriman dan pantau pesanan Anda
+        </p>
     </div>
 
     <!-- Session Status -->
     <x-auth-session-status class="text-center" :status="session('status')" />
 
-    <form wire:submit="register" class="flex flex-col gap-6">
-        <!-- Name -->
-        <div class="grid gap-2">
-            <flux:input wire:model="name" id="name" label="Nama lengkap" type="text" name="name" required autofocus autocomplete="name" placeholder="Nama lengkap" />
+    <form wire:submit="register" class="flex flex-col gap-4">
+        <div>
+            <label for="name" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
+                Nama lengkap
+            </label>
+            <input
+                type="text"
+                id="name"
+                wire:model="name"
+                name="name"
+                required
+                autofocus
+                autocomplete="name"
+                placeholder="Budi Santoso"
+                class="w-full h-11 px-3 bg-[#EFE9DF] border rounded-[8px] text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition @error('name') border-[#B91C1C] bg-[#FDF0F0] @else border-[#E6E0D6] @enderror"
+            />
+            @error('name')
+                <p class="text-[#B91C1C] font-mono text-[11px] leading-[16px] mt-1">{{ $message }}</p>
+            @enderror
         </div>
 
-        <!-- Email Address -->
-        <div class="grid gap-2">
-            <flux:input wire:model="email" id="email" label="Alamat email" type="email" name="email" required autocomplete="email" placeholder="nama@email.com" />
+        <div>
+            <label for="email" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
+                Alamat email
+            </label>
+            <input
+                type="email"
+                id="email"
+                wire:model="email"
+                name="email"
+                required
+                autocomplete="email"
+                placeholder="nama@domain.com"
+                class="w-full h-11 px-3 bg-[#EFE9DF] border rounded-[8px] text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition @error('email') border-[#B91C1C] bg-[#FDF0F0] @else border-[#E6E0D6] @enderror"
+            />
+            @error('email')
+                <p class="text-[#B91C1C] font-mono text-[11px] leading-[16px] mt-1">{{ $message }}</p>
+            @enderror
         </div>
 
-        <!-- Password -->
-        <div class="grid gap-2">
-            <flux:input
-                wire:model="password"
-                id="password"
-                label="Kata sandi"
+        <div>
+            <label for="phone" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
+                Nomor WhatsApp
+            </label>
+            <input
+                type="tel"
+                id="phone"
+                wire:model="phone"
+                name="phone"
+                required
+                autocomplete="tel"
+                placeholder="08123456789"
+                class="w-full h-11 px-3 bg-[#EFE9DF] border rounded-[8px] font-mono text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition @error('phone') border-[#B91C1C] bg-[#FDF0F0] @else border-[#E6E0D6] @enderror"
+            />
+            @error('phone')
+                <p class="text-[#B91C1C] font-mono text-[11px] leading-[16px] mt-1">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
+            <label for="password" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
+                Kata sandi (minimal 6 karakter)
+            </label>
+            <input
                 type="password"
+                id="password"
+                wire:model="password"
                 name="password"
                 required
                 autocomplete="new-password"
-                placeholder="Kata sandi"
+                placeholder="••••••••"
+                class="w-full h-11 px-3 bg-[#EFE9DF] border rounded-[8px] text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition @error('password') border-[#B91C1C] bg-[#FDF0F0] @else border-[#E6E0D6] @enderror"
             />
+            @error('password')
+                <p class="text-[#B91C1C] font-mono text-[11px] leading-[16px] mt-1">{{ $message }}</p>
+            @enderror
         </div>
 
-        <!-- Confirm Password -->
-        <div class="grid gap-2">
-            <flux:input
-                wire:model="password_confirmation"
-                id="password_confirmation"
-                label="Konfirmasi kata sandi"
+        <div>
+            <label for="password_confirmation" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
+                Konfirmasi kata sandi
+            </label>
+            <input
                 type="password"
+                id="password_confirmation"
+                wire:model="password_confirmation"
                 name="password_confirmation"
                 required
                 autocomplete="new-password"
-                placeholder="Ulangi kata sandi"
+                placeholder="••••••••"
+                class="w-full h-11 px-3 bg-[#EFE9DF] border border-[#E6E0D6] rounded-[8px] text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition"
             />
         </div>
 
-        <div class="flex items-center justify-end">
-            <flux:button type="submit" variant="primary" class="w-full min-h-[44px] bg-[#1F1B16] hover:bg-[#342E27] text-white">
-                Daftar akun
-            </flux:button>
-        </div>
+        <button type="submit" class="u-btn u-btn-warm-primary h-11 w-full text-[14px]">
+            Buat akun
+        </button>
     </form>
 
-    <div class="space-x-1 text-center text-[13px] text-[#5E554A]">
-        <span>Sudah punya akun?</span>
-        <x-text-link href="{{ route('login') }}" class="text-[#5B21E6] font-medium">Masuk</x-text-link>
+    <div class="flex items-center justify-center gap-1.5 text-[13px] leading-[20px]">
+        <span class="text-[#7B7266]">Sudah punya akun?</span>
+        <a href="{{ route('login') }}" wire:navigate class="font-medium text-[#5B21E6] underline hover:text-[#4C1AC4] u-transition">
+            Masuk
+        </a>
     </div>
 </div>

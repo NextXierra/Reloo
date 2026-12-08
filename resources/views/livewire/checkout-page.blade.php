@@ -1,245 +1,290 @@
-<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-    <div class="border-b border-[#E6E0D6] pb-6">
-        <nav class="flex items-center gap-2 text-[12px] text-[#7B7266] mb-2" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" wire:navigate class="u-transition hover:text-[#1F1B16]">Beranda</a>
-            <span class="text-[#D5CEC2]">/</span>
-            <a href="{{ route('cart') }}" wire:navigate class="u-transition hover:text-[#1F1B16]">Keranjang</a>
-            <span class="text-[#D5CEC2]">/</span>
-            <span class="text-[#1F1B16] font-medium">Checkout</span>
-        </nav>
-        <h1 class="font-serif text-[34px] leading-[40px] text-[#1F1B16]">Checkout pesanan</h1>
+<div class="max-w-[1280px] mx-auto px-4 sm:px-8 pt-10 pb-24 space-y-8">
+
+    <div class="pb-4 border-b border-[#E6E0D6]">
+        <h1 class="font-serif text-[36px] leading-[40px] tracking-[-0.6px] text-[#1F1B16]">
+            Checkout pesanan
+        </h1>
     </div>
 
     @if($errorMessage)
-        <div class="mt-6 rounded-[8px] border border-[#EACACA] bg-[#FDF0F0] px-4 py-3 text-[13px] text-[#B91C1C]">
+        <div class="p-4 rounded-[12px] bg-[#FDF0F0] border border-[#EACACA] text-[13px] text-[#B91C1C]">
             {{ $errorMessage }}
         </div>
     @endif
 
-    <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {{-- Left Column: 01 Alamat, 02 Kurir, 03 Pembayaran, 04 Catatan --}}
-        <div class="lg:col-span-8 space-y-6">
-            {{-- 01. Alamat Pengiriman --}}
-            <section class="u-card-warm p-6 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <span class="inline-flex items-center justify-center rounded-[6px] border border-[#D7C9FA] bg-[#EFEAFE] px-2 py-0.5 font-mono text-[11px] font-medium text-[#5B21E6]">
-                            01
-                        </span>
-                        <h2 class="font-serif text-[22px] text-[#1F1B16]">Alamat pengiriman</h2>
-                    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-                    <button
-                        type="button"
-                        wire:click="$toggle('showAddressForm')"
-                        class="u-btn u-btn-warm-secondary min-h-[44px] px-3.5"
-                    >
-                        <x-unslop-icon name="{{ $showAddressForm ? 'x' : 'plus' }}" size="14" />
-                        <span>{{ $showAddressForm ? 'Tutup formulir' : 'Tambah alamat baru' }}</span>
-                    </button>
+        <!-- Left: 4 Checkout Step Cards -->
+        <div class="lg:col-span-8 space-y-6">
+
+            <!-- 01 Alamat pengiriman -->
+            <div class="u-card-warm p-6 space-y-5">
+                <div class="pb-3 border-b border-[#E6E0D6] flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="font-mono text-[12px] leading-[16px] font-medium px-2 py-1 rounded-[6px] bg-[#EFEAFE] border border-[#D7C9FA] text-[#5B21E6] tabular-nums">01</span>
+                        <h2 class="font-serif text-[22px] leading-[28px] tracking-[-0.3px] text-[#1F1B16]">Alamat pengiriman</h2>
+                    </div>
                 </div>
 
                 @if($addresses->isNotEmpty())
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        @foreach($addresses as $address)
-                            <button
-                                type="button"
-                                wire:key="checkout-addr-{{ $address->id }}"
-                                wire:click="selectAddress({{ $address->id }})"
-                                @class([
-                                    'u-transition text-left rounded-[12px] p-4 cursor-pointer',
-                                    'border-[1.5px] border-[#5B21E6] bg-[#FDFBF7]' => $selectedAddressId === $address->id,
-                                    'border border-[#E6E0D6] bg-[#F7F4EE]/60 hover:border-[#D5CEC2]' => $selectedAddressId !== $address->id,
-                                ])
+                    <div class="space-y-3">
+                        @foreach($addresses as $addr)
+                            @php $isSelected = ! $showAddressForm && $selectedAddressId === $addr->id; @endphp
+                            <label
+                                wire:key="checkout-addr-{{ $addr->id }}"
+                                wire:click="selectAddress({{ $addr->id }})"
+                                class="block rounded-[12px] p-4 cursor-pointer u-transition {{ $isSelected ? 'border-[1.5px] border-[#5B21E6] bg-[#F7F4EE]' : 'border border-[#E6E0D6] bg-[#FDFBF7] hover:border-[#D5CEC2]' }}"
                             >
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-[14px] font-medium text-[#1F1B16]">{{ $address->recipient_name }}</span>
-                                    @if($address->is_default)
-                                        <span class="rounded-[6px] border border-[#CFE5D5] bg-[#ECF7F0] px-2 py-0.5 text-[11px] font-medium text-[#15803D]">
-                                            Utama
-                                        </span>
-                                    @endif
+                                <div class="flex items-start gap-3">
+                                    <span class="mt-1 w-4 h-4 rounded-full flex items-center justify-center shrink-0 {{ $isSelected ? 'border-[1.5px] border-[#5B21E6] bg-[#FDFBF7]' : 'border border-[#D5CEC2] bg-[#FDFBF7]' }}">
+                                        @if($isSelected)
+                                            <span class="w-2 h-2 rounded-full bg-[#5B21E6]"></span>
+                                        @endif
+                                    </span>
+                                    <div class="space-y-1 min-w-0">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="text-[13px] leading-[20px] font-medium text-[#1F1B16]">{{ $addr->recipient_name }}</span>
+                                            <span class="font-mono text-[12px] leading-[16px] text-[#7B7266] tabular-nums">{{ $addr->phone_number }}</span>
+                                            @if($addr->is_default)
+                                                <x-status-dot
+                                                    label="Utama"
+                                                    dot="#15803D"
+                                                    textColor="#15803D"
+                                                    bg="#ECF7F0"
+                                                    border="#CFE5D5"
+                                                    size="12"
+                                                    :tag="true"
+                                                />
+                                            @endif
+                                        </div>
+                                        <p class="text-[13px] leading-[20px] text-[#5E554A]">
+                                            {{ $addr->address_line }}, {{ $addr->district_name ? $addr->district_name . ', ' : '' }}{{ $addr->city_name }}, {{ $addr->province_name }} {{ $addr->postal_code }}
+                                        </p>
+                                    </div>
                                 </div>
-                                <p class="mt-1 font-mono text-[12px] text-[#5E554A]">{{ $address->phone_number }}</p>
-                                <p class="mt-1.5 text-[13px] leading-snug text-[#5E554A]">
-                                    {{ $address->address_line }}, {{ $address->district_name }}, {{ $address->city_name }}, {{ $address->province_name }} {{ $address->postal_code }}
-                                </p>
-                            </button>
+                            </label>
                         @endforeach
+
+                        <button
+                            type="button"
+                            wire:click="openAddressForm"
+                            class="w-full text-left block rounded-[12px] p-4 cursor-pointer u-transition {{ $showAddressForm ? 'border-[1.5px] border-[#5B21E6] bg-[#F7F4EE]' : 'border border-[#E6E0D6] bg-[#FDFBF7] hover:border-[#D5CEC2]' }}"
+                        >
+                            <div class="flex items-center gap-3">
+                                <span class="w-4 h-4 rounded-full flex items-center justify-center shrink-0 {{ $showAddressForm ? 'border-[1.5px] border-[#5B21E6] bg-[#FDFBF7]' : 'border border-[#D5CEC2] bg-[#FDFBF7]' }}">
+                                    @if($showAddressForm)
+                                        <span class="w-2 h-2 rounded-full bg-[#5B21E6]"></span>
+                                    @endif
+                                </span>
+                                <span class="text-[13px] leading-[20px] font-medium text-[#1F1B16]">Tambah alamat pengiriman baru</span>
+                            </div>
+                        </button>
                     </div>
                 @endif
 
                 @if($showAddressForm)
-                    <form wire:submit="saveInlineAddress" class="rounded-[12px] border border-[#E6E0D6] bg-[#F7F4EE] p-4 space-y-4">
-                        <p class="text-[13px] font-medium text-[#1F1B16]">Simpan alamat pengiriman baru</p>
-
-                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                            <div>
-                                <label class="block text-[12px] font-medium text-[#5E554A] mb-1">Nama penerima</label>
-                                <input type="text" wire:model="recipientName" class="w-full min-h-[44px] rounded-[8px] border border-[#E6E0D6] bg-[#FDFBF7] px-3 text-[13px] text-[#1F1B16] focus:border-[#5B21E6] focus:outline-none" />
-                                @error('recipientName') <p class="mt-1 text-[12px] text-[#B91C1C]">{{ $message }}</p> @enderror
-                            </div>
-
-                            <div>
-                                <label class="block text-[12px] font-medium text-[#5E554A] mb-1">Nomor telepon</label>
-                                <input type="text" wire:model="phoneNumber" class="w-full min-h-[44px] rounded-[8px] border border-[#E6E0D6] bg-[#FDFBF7] px-3 font-mono text-[13px] text-[#1F1B16] focus:border-[#5B21E6] focus:outline-none" />
-                                @error('phoneNumber') <p class="mt-1 text-[12px] text-[#B91C1C]">{{ $message }}</p> @enderror
-                            </div>
-
-                            <div class="sm:col-span-2">
-                                <label class="block text-[12px] font-medium text-[#5E554A] mb-1">Alamat lengkap</label>
-                                <input type="text" wire:model="addressLine" placeholder="Nama jalan, nomor rumah, RT/RW" class="w-full min-h-[44px] rounded-[8px] border border-[#E6E0D6] bg-[#FDFBF7] px-3 text-[13px] text-[#1F1B16] focus:border-[#5B21E6] focus:outline-none" />
-                                @error('addressLine') <p class="mt-1 text-[12px] text-[#B91C1C]">{{ $message }}</p> @enderror
-                            </div>
-
-                            <div>
-                                <label class="block text-[12px] font-medium text-[#5E554A] mb-1">Kecamatan</label>
-                                <input type="text" wire:model="districtName" class="w-full min-h-[44px] rounded-[8px] border border-[#E6E0D6] bg-[#FDFBF7] px-3 text-[13px] text-[#1F1B16] focus:border-[#5B21E6] focus:outline-none" />
-                                @error('districtName') <p class="mt-1 text-[12px] text-[#B91C1C]">{{ $message }}</p> @enderror
-                            </div>
-
-                            <div>
-                                <label class="block text-[12px] font-medium text-[#5E554A] mb-1">Kota atau kabupaten</label>
-                                <input type="text" wire:model="cityName" placeholder="Contoh: Jakarta Selatan" class="w-full min-h-[44px] rounded-[8px] border border-[#E6E0D6] bg-[#FDFBF7] px-3 text-[13px] text-[#1F1B16] focus:border-[#5B21E6] focus:outline-none" />
-                                @error('cityName') <p class="mt-1 text-[12px] text-[#B91C1C]">{{ $message }}</p> @enderror
-                            </div>
-
-                            <div>
-                                <label class="block text-[12px] font-medium text-[#5E554A] mb-1">Provinsi</label>
-                                <input type="text" wire:model="provinceName" class="w-full min-h-[44px] rounded-[8px] border border-[#E6E0D6] bg-[#FDFBF7] px-3 text-[13px] text-[#1F1B16] focus:border-[#5B21E6] focus:outline-none" />
-                                @error('provinceName') <p class="mt-1 text-[12px] text-[#B91C1C]">{{ $message }}</p> @enderror
-                            </div>
-
-                            <div>
-                                <label class="block text-[12px] font-medium text-[#5E554A] mb-1">Kode pos</label>
-                                <input type="text" wire:model="postalCode" class="w-full min-h-[44px] rounded-[8px] border border-[#E6E0D6] bg-[#FDFBF7] px-3 font-mono text-[13px] text-[#1F1B16] focus:border-[#5B21E6] focus:outline-none" />
-                                @error('postalCode') <p class="mt-1 text-[12px] text-[#B91C1C]">{{ $message }}</p> @enderror
-                            </div>
+                    <form wire:submit="saveInlineAddress" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                        <div>
+                            <label class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">Nama penerima</label>
+                            <input type="text" wire:model="recipientName" placeholder="Nama penerima paket" class="w-full h-10 px-3 bg-[#EFE9DF] border border-[#E6E0D6] rounded-[8px] text-[13px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#1F1B16] focus:outline-none u-transition" />
+                            @error('recipientName') <p class="mt-1 font-mono text-[11px] text-[#B91C1C]">{{ $message }}</p> @enderror
                         </div>
 
-                        <div class="flex justify-end">
-                            <button type="submit" class="u-btn u-btn-warm-primary min-h-[44px] px-4">
+                        <div>
+                            <label class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">Nomor WhatsApp</label>
+                            <input type="tel" wire:model="phoneNumber" placeholder="08xxxxxxxxxx" class="w-full h-10 px-3 bg-[#EFE9DF] border border-[#E6E0D6] rounded-[8px] font-mono text-[13px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#1F1B16] focus:outline-none u-transition" />
+                            @error('phoneNumber') <p class="mt-1 font-mono text-[11px] text-[#B91C1C]">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">Alamat lengkap</label>
+                            <textarea wire:model="addressLine" rows="2" placeholder="Jl. Sudirman Kav. 52, RT 01/RW 03" class="w-full px-3 py-2.5 bg-[#EFE9DF] border border-[#E6E0D6] rounded-[8px] text-[13px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#1F1B16] focus:outline-none u-transition"></textarea>
+                            @error('addressLine') <p class="mt-1 font-mono text-[11px] text-[#B91C1C]">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">Provinsi</label>
+                            <input type="text" wire:model="provinceName" placeholder="DKI Jakarta" class="w-full h-10 px-3 bg-[#EFE9DF] border border-[#E6E0D6] rounded-[8px] text-[13px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#1F1B16] focus:outline-none u-transition" />
+                            @error('provinceName') <p class="mt-1 font-mono text-[11px] text-[#B91C1C]">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">Kota atau kabupaten</label>
+                            <input type="text" wire:model="cityName" placeholder="Jakarta Selatan" class="w-full h-10 px-3 bg-[#EFE9DF] border border-[#E6E0D6] rounded-[8px] text-[13px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#1F1B16] focus:outline-none u-transition" />
+                            @error('cityName') <p class="mt-1 font-mono text-[11px] text-[#B91C1C]">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">Kecamatan (opsional)</label>
+                            <input type="text" wire:model="districtName" placeholder="Kebayoran Baru" class="w-full h-10 px-3 bg-[#EFE9DF] border border-[#E6E0D6] rounded-[8px] text-[13px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#1F1B16] focus:outline-none u-transition" />
+                            @error('districtName') <p class="mt-1 font-mono text-[11px] text-[#B91C1C]">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">Kode pos</label>
+                            <input type="text" wire:model="postalCode" placeholder="12190" class="w-full h-10 px-3 bg-[#EFE9DF] border border-[#E6E0D6] rounded-[8px] font-mono text-[13px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#1F1B16] focus:outline-none u-transition" />
+                            @error('postalCode') <p class="mt-1 font-mono text-[11px] text-[#B91C1C]">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div class="md:col-span-2 flex items-center justify-end gap-3 pt-1">
+                            @if($addresses->isNotEmpty())
+                                <button type="button" wire:click="$set('showAddressForm', false)" class="u-btn u-btn-warm-secondary h-10 px-4 text-[13px]">
+                                    Batal
+                                </button>
+                            @endif
+                            <button type="submit" class="u-btn u-btn-warm-primary h-10 px-5 text-[13px]">
                                 Simpan alamat
                             </button>
                         </div>
                     </form>
                 @endif
-            </section>
+            </div>
 
-            {{-- 02. Layanan Pengiriman --}}
-            <section class="u-card-warm p-6 space-y-4">
-                <div class="flex items-center justify-between gap-3">
+            <!-- 02 Layanan kurir -->
+            <div class="u-card-warm p-6 space-y-5">
+                <div class="pb-3 border-b border-[#E6E0D6] flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
-                        <span class="inline-flex items-center justify-center rounded-[6px] border border-[#D7C9FA] bg-[#EFEAFE] px-2 py-0.5 font-mono text-[11px] font-medium text-[#5B21E6]">
-                            02
-                        </span>
-                        <h2 class="font-serif text-[22px] text-[#1F1B16]">Layanan pengiriman</h2>
+                        <span class="font-mono text-[12px] leading-[16px] font-medium px-2 py-1 rounded-[6px] bg-[#EFEAFE] border border-[#D7C9FA] text-[#5B21E6] tabular-nums">02</span>
+                        <h2 class="font-serif text-[22px] leading-[28px] tracking-[-0.3px] text-[#1F1B16]">Layanan kurir</h2>
                     </div>
-                    <span class="font-mono tnum text-[12px] text-[#7B7266]">
+                    <span class="font-mono text-[12px] leading-[16px] text-[#7B7266] tabular-nums">
                         Berat {{ number_format($totalWeightGrams, 0, ',', '.') }} g
                     </span>
                 </div>
 
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     @foreach($rates as $rate)
+                        @php $isCourier = $selectedShippingKey === $rate['key']; @endphp
                         <label
                             wire:key="rate-{{ $rate['key'] }}"
-                            @class([
-                                'u-transition flex items-center justify-between gap-3 rounded-[12px] p-4 cursor-pointer',
-                                'border-[1.5px] border-[#5B21E6] bg-[#FDFBF7]' => $selectedShippingKey === $rate['key'],
-                                'border border-[#E6E0D6] bg-[#F7F4EE]/60 hover:border-[#D5CEC2]' => $selectedShippingKey !== $rate['key'],
-                            ])
+                            class="rounded-[12px] p-4 cursor-pointer u-transition flex flex-col justify-between gap-3 {{ $isCourier ? 'border-[1.5px] border-[#5B21E6] bg-[#F7F4EE]' : 'border border-[#E6E0D6] bg-[#FDFBF7] hover:border-[#D5CEC2]' }}"
                         >
-                            <div class="flex items-center gap-3">
-                                <input
-                                    type="radio"
-                                    wire:model.live="selectedShippingKey"
-                                    value="{{ $rate['key'] }}"
-                                    class="h-4 w-4 accent-[#5B21E6]"
-                                />
-                                <div>
-                                    <p class="text-[14px] font-medium text-[#1F1B16]">{{ $rate['label'] }}</p>
-                                    <p class="text-[12px] text-[#7B7266]">Estimasi {{ $rate['etd'] }}</p>
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-3">
+                                    <input
+                                        type="radio"
+                                        wire:model.live="selectedShippingKey"
+                                        value="{{ $rate['key'] }}"
+                                        class="sr-only"
+                                    />
+                                    <span class="w-4 h-4 rounded-full flex items-center justify-center shrink-0 {{ $isCourier ? 'border-[1.5px] border-[#5B21E6] bg-[#FDFBF7]' : 'border border-[#D5CEC2] bg-[#FDFBF7]' }}">
+                                        @if($isCourier)
+                                            <span class="w-2 h-2 rounded-full bg-[#5B21E6]"></span>
+                                        @endif
+                                    </span>
+                                    <div>
+                                        <span class="text-[13px] leading-[20px] font-medium text-[#1F1B16] block">{{ $rate['label'] }}</span>
+                                        <span class="font-mono text-[11px] leading-[16px] text-[#7B7266] block">{{ $rate['courier_service'] }}</span>
+                                    </div>
                                 </div>
+                                <span class="font-mono text-[13px] leading-[20px] font-medium text-[#1F1B16] tabular-nums shrink-0">{{ $rate['formatted_cost'] }}</span>
                             </div>
-                            <span class="font-mono tnum text-[13px] font-medium text-[#1F1B16]">
-                                {{ $rate['formatted_cost'] }}
-                            </span>
+                            <span class="font-mono text-[11px] leading-[16px] text-[#7B7266]">Estimasi {{ $rate['etd'] }}</span>
                         </label>
                     @endforeach
                 </div>
-            </section>
+            </div>
 
-            {{-- 03. Metode Pembayaran --}}
-            <section class="u-card-warm p-6 space-y-4">
-                <div class="flex items-center gap-3">
-                    <span class="inline-flex items-center justify-center rounded-[6px] border border-[#D7C9FA] bg-[#EFEAFE] px-2 py-0.5 font-mono text-[11px] font-medium text-[#5B21E6]">
-                        03
-                    </span>
-                    <h2 class="font-serif text-[22px] text-[#1F1B16]">Metode pembayaran</h2>
+            <!-- 03 Pembayaran -->
+            <div class="u-card-warm p-6 space-y-5">
+                <div class="pb-3 border-b border-[#E6E0D6] flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="font-mono text-[12px] leading-[16px] font-medium px-2 py-1 rounded-[6px] bg-[#EFEAFE] border border-[#D7C9FA] text-[#5B21E6] tabular-nums">03</span>
+                        <h2 class="font-serif text-[22px] leading-[28px] tracking-[-0.3px] text-[#1F1B16]">Pembayaran</h2>
+                    </div>
                 </div>
 
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div class="space-y-3">
                     @foreach($paymentMethods as $methodKey => $methodLabel)
+                        @php
+                            $isPay = $paymentMethod === $methodKey;
+                            $isQris = $methodKey === 'mock_qris';
+                            $chips = $isQris ? ['BCA', 'Mandiri', 'GoPay', 'OVO', 'DANA', 'ShopeePay'] : ['BCA', 'Mandiri'];
+                        @endphp
                         <label
                             wire:key="pay-method-{{ $methodKey }}"
-                            @class([
-                                'u-transition flex items-center gap-3 rounded-[12px] p-4 cursor-pointer',
-                                'border-[1.5px] border-[#5B21E6] bg-[#FDFBF7]' => $paymentMethod === $methodKey,
-                                'border border-[#E6E0D6] bg-[#F7F4EE]/60 hover:border-[#D5CEC2]' => $paymentMethod !== $methodKey,
-                            ])
+                            class="block rounded-[12px] p-4 cursor-pointer u-transition {{ $isPay ? 'border-[1.5px] border-[#5B21E6] bg-[#F7F4EE]' : 'border border-[#E6E0D6] bg-[#FDFBF7] hover:border-[#D5CEC2]' }}"
                         >
-                            <input
-                                type="radio"
-                                wire:model.live="paymentMethod"
-                                value="{{ $methodKey }}"
-                                class="h-4 w-4 accent-[#5B21E6]"
-                            />
-                            <div>
-                                <p class="text-[14px] font-medium text-[#1F1B16]">{{ $methodLabel }}</p>
-                                <p class="text-[12px] text-[#7B7266]">
-                                    {{ $methodKey === 'mock_qris' ? 'Verifikasi instan melalui simulator QRIS' : 'Unggah bukti transfer untuk verifikasi admin' }}
-                                </p>
+                            <div class="flex items-start gap-3">
+                                <input
+                                    type="radio"
+                                    wire:model.live="paymentMethod"
+                                    value="{{ $methodKey }}"
+                                    class="sr-only"
+                                />
+                                <span class="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0 {{ $isPay ? 'border-[1.5px] border-[#5B21E6] bg-[#FDFBF7]' : 'border border-[#D5CEC2] bg-[#FDFBF7]' }}">
+                                    @if($isPay)
+                                        <span class="w-2 h-2 rounded-full bg-[#5B21E6]"></span>
+                                    @endif
+                                </span>
+                                <div class="flex-1 space-y-2">
+                                    <span class="text-[13px] leading-[20px] font-medium text-[#1F1B16] block">
+                                        {{ $isQris ? 'QRIS instan' : 'Transfer bank manual' }}
+                                    </span>
+                                    <div class="flex flex-wrap gap-2">
+                                        @foreach($chips as $channel)
+                                            <span class="px-2 py-1 rounded-[6px] bg-[#FDFBF7] border border-[#E6E0D6] text-[11px] leading-[16px] text-[#5E554A]">{{ $channel }}</span>
+                                        @endforeach
+                                    </div>
+                                </div>
                             </div>
                         </label>
                     @endforeach
                 </div>
-            </section>
+            </div>
 
-            {{-- 04. Catatan Tambahan --}}
-            <section class="u-card-warm p-6 space-y-3">
-                <div class="flex items-center gap-3">
-                    <span class="inline-flex items-center justify-center rounded-[6px] border border-[#D7C9FA] bg-[#EFEAFE] px-2 py-0.5 font-mono text-[11px] font-medium text-[#5B21E6]">
-                        04
-                    </span>
-                    <h2 class="font-serif text-[22px] text-[#1F1B16]">Catatan untuk kurir atau toko</h2>
+            <!-- 04 Catatan -->
+            <div class="u-card-warm p-6 space-y-4">
+                <div class="pb-3 border-b border-[#E6E0D6] flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="font-mono text-[12px] leading-[16px] font-medium px-2 py-1 rounded-[6px] bg-[#EFEAFE] border border-[#D7C9FA] text-[#5B21E6] tabular-nums">04</span>
+                        <h2 class="font-serif text-[22px] leading-[28px] tracking-[-0.3px] text-[#1F1B16]">Catatan</h2>
+                    </div>
                 </div>
 
-                <textarea
-                    wire:model="customerNote"
-                    rows="2"
-                    placeholder="Opsional, misal instruksi titip paket atau permintaan kemasan"
-                    class="u-transition w-full rounded-[8px] border border-[#E6E0D6] bg-[#F7F4EE] p-3 text-[13px] text-[#1F1B16] placeholder:text-[#7B7266] focus:border-[#5B21E6] focus:outline-none"
-                ></textarea>
-            </section>
+                <div>
+                    <label for="customer_note" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
+                        Catatan pesanan (opsional)
+                    </label>
+                    <textarea
+                        id="customer_note"
+                        wire:model="customerNote"
+                        rows="2"
+                        placeholder="Contoh: lapisi bubble wrap ekstra untuk kotak sepatu"
+                        class="w-full p-3 bg-[#EFE9DF] border border-[#E6E0D6] rounded-[8px] text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#1F1B16] focus:outline-none u-transition"
+                    ></textarea>
+                </div>
+            </div>
+
         </div>
 
-        {{-- Right Column: Ringkasan Pesanan --}}
+        <!-- Right: Sticky Order Summary (Rincian tagihan) -->
         <div class="lg:col-span-4">
-            <div class="u-card-warm p-6 space-y-5 sticky top-24">
-                <h2 class="font-serif text-[24px] leading-[30px] text-[#1F1B16]">Ringkasan pesanan</h2>
+            <div class="u-card-warm p-6 space-y-5 lg:sticky lg:top-24">
+                <div class="pb-3 border-b border-[#E6E0D6]">
+                    <h2 class="font-serif text-[24px] leading-[28px] tracking-[-0.3px] text-[#1F1B16]">
+                        Rincian tagihan
+                    </h2>
+                </div>
 
-                <div class="divide-y divide-[#E6E0D6] max-h-72 overflow-y-auto pr-1">
+                <div class="divide-y divide-[#E6E0D6] max-h-60 overflow-y-auto pr-1">
                     @foreach($items as $item)
                         @if($item->product)
-                            <div class="flex items-center justify-between gap-3 py-3 text-[13px]">
-                                <div class="min-w-0">
-                                    <p class="truncate font-medium text-[#1F1B16]">{{ $item->product->name }}</p>
-                                    <p class="font-mono tnum text-[12px] text-[#7B7266]">
-                                        {{ $item->quantity }} &times; {{ $item->product->formattedPrice() }}
-                                    </p>
+                            <div class="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                                <div class="w-11 h-11 rounded-[8px] bg-[#EFE9DF] border border-[#E6E0D6] p-1 shrink-0 overflow-hidden">
+                                    @if($item->product->primaryImageUrl())
+                                        <img src="{{ $item->product->primaryImageUrl() }}" alt="{{ $item->product->name }}" class="w-full h-full object-cover rounded-[4px]" />
+                                    @endif
                                 </div>
-                                <span class="shrink-0 font-mono tnum font-medium text-[#1F1B16]">
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="text-[13px] leading-[16px] font-medium text-[#1F1B16] truncate">
+                                        {{ $item->product->name }}
+                                    </h4>
+                                    <span class="font-mono text-[11px] leading-[16px] text-[#7B7266] tabular-nums">
+                                        {{ $item->quantity }}&times; {{ $item->product->formattedPrice() }}
+                                    </span>
+                                </div>
+                                <span class="font-mono text-[12px] leading-[16px] font-medium text-[#1F1B16] tabular-nums shrink-0">
                                     Rp {{ number_format($item->product->price * $item->quantity, 0, ',', '.') }}
                                 </span>
                             </div>
@@ -247,33 +292,32 @@
                     @endforeach
                 </div>
 
-                <div class="space-y-2.5 border-t border-[#E6E0D6] pt-4 text-[13px]">
-                    <div class="flex items-center justify-between text-[#5E554A]">
-                        <span>Subtotal produk</span>
-                        <span class="font-mono tnum text-[#1F1B16]">Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
+                <div class="pt-4 border-t border-[#E6E0D6] space-y-2 text-[13px] leading-[20px]">
+                    <div class="flex justify-between gap-2 text-[#5E554A]">
+                        <span>Subtotal barang ({{ $items->sum('quantity') }})</span>
+                        <span class="font-mono font-medium text-[#1F1B16] tabular-nums">
+                            Rp {{ number_format($subtotal, 0, ',', '.') }}
+                        </span>
                     </div>
-                    <div class="flex items-center justify-between text-[#5E554A]">
+                    <div class="flex justify-between gap-2 text-[#5E554A]">
                         <span>Ongkos kirim</span>
-                        <span class="font-mono tnum text-[#1F1B16]">Rp {{ number_format($shippingCost, 0, ',', '.') }}</span>
+                        <span class="font-mono font-medium text-[#1F1B16] tabular-nums">
+                            Rp {{ number_format($shippingCost, 0, ',', '.') }}
+                        </span>
                     </div>
-                    <div class="flex items-center justify-between border-t border-[#E6E0D6] pt-3">
-                        <span class="font-medium text-[#1F1B16]">Total tagihan</span>
-                        <span class="font-mono tnum text-[18px] font-medium text-[#1F1B16]">
+                    <div class="pt-3 border-t border-[#E6E0D6] flex justify-between items-baseline gap-2">
+                        <span class="text-[13px] font-medium text-[#1F1B16]">Total pembayaran</span>
+                        <span class="font-mono text-[22px] leading-[28px] font-medium text-[#1F1B16] tabular-nums">
                             Rp {{ number_format($totalAmount, 0, ',', '.') }}
                         </span>
                     </div>
                 </div>
 
-                <button
-                    type="button"
-                    wire:click="placeOrder"
-                    wire:loading.attr="disabled"
-                    class="u-btn u-btn-warm-primary w-full min-h-[44px] px-5"
-                >
-                    <span>Buat pesanan</span>
-                    <x-unslop-icon name="arrow_right" size="15" />
+                <button type="button" wire:click="placeOrder" wire:loading.attr="disabled" class="u-btn u-btn-warm-primary h-11 w-full text-[14px]">
+                    Konfirmasi dan bayar
                 </button>
             </div>
         </div>
+
     </div>
 </div>

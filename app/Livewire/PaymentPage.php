@@ -35,7 +35,7 @@ class PaymentPage extends Component
             abort(403);
         }
 
-        $this->order = $order->loadMissing(['items', 'payment.media', 'shipment']);
+        $this->order = $order->loadMissing(['items.product.media', 'payment.media', 'shipment']);
     }
 
     public function simulateSuccess(PaymentGateway $gateway): void
@@ -61,7 +61,7 @@ class PaymentPage extends Component
 
     public function render()
     {
-        $this->order->loadMissing(['items', 'payment.media', 'shipment']);
+        $this->order->loadMissing(['items.product.media', 'payment.media', 'shipment']);
         $payment = $this->order->payment;
 
         $isMockDriver = config('services.payment.driver', 'mock') === 'mock';

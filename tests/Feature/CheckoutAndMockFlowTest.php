@@ -75,8 +75,23 @@ class CheckoutAndMockFlowTest extends TestCase
     public function test_address_book_page_crud_and_default_toggle(): void
     {
         $this->actingAs($this->customer)
+            ->get(route('profile'))
+            ->assertOk()
+            ->assertSee('Profil dan alamat');
+
+        $this->actingAs($this->customer)
             ->get(route('settings.addresses'))
             ->assertOk();
+
+        Livewire::actingAs($this->customer)
+            ->test(AddressBookPage::class)
+            ->set('profileName', 'Budi Updated')
+            ->set('profilePhone', '081299998888')
+            ->call('updateProfile')
+            ->assertHasNoErrors();
+
+        $this->assertSame('Budi Updated', $this->customer->fresh()->name);
+        $this->assertSame('081299998888', $this->customer->fresh()->phone);
 
         // Create first address (auto-set as default Utama)
         Livewire::actingAs($this->customer)

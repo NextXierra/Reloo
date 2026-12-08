@@ -28,7 +28,7 @@ class OrderDetailPage extends Component
             abort(403);
         }
 
-        $this->order = $order->loadMissing(['items.product', 'payment.media', 'shipment']);
+        $this->order = $order->loadMissing(['items.product.media', 'payment.media', 'shipment']);
     }
 
     public function confirmReceived(): void
@@ -61,7 +61,7 @@ class OrderDetailPage extends Component
                 }
             }
 
-            return $lockedOrder->fresh(['items.product', 'payment.media', 'shipment']);
+            return $lockedOrder->fresh(['items.product.media', 'payment.media', 'shipment']);
         });
 
         $this->feedback = 'Pesanan telah dikonfirmasi selesai';
@@ -69,7 +69,7 @@ class OrderDetailPage extends Component
 
     public function render()
     {
-        $this->order->loadMissing(['items.product', 'payment.media', 'shipment']);
+        $this->order->loadMissing(['items.product.media', 'payment.media', 'shipment']);
 
         return view('livewire.order-detail-page');
     }

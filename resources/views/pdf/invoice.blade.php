@@ -33,14 +33,29 @@
             vertical-align: top;
         }
         .brand {
-            font-size: 20px;
+            font-size: 22px;
             font-weight: bold;
-            letter-spacing: -0.5px;
+            letter-spacing: -0.6px;
             color: #1F1B16;
             margin: 0 0 4px 0;
         }
-        .brand-accent {
-            color: #5B21E6;
+        .brand-dot-violet {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: #5B21E6;
+            margin-left: 2px;
+            vertical-align: middle;
+        }
+        .brand-dot-pink {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: #FA26A0;
+            margin-left: 2px;
+            vertical-align: middle;
         }
         .muted {
             color: #7B7266;
@@ -151,7 +166,7 @@
     <table class="header-table">
         <tr>
             <td>
-                <div class="brand">RELO<span class="brand-accent">O</span></div>
+                <div class="brand">REL<span class="brand-dot-violet"></span><span class="brand-dot-pink"></span></div>
                 <div class="muted">Marketplace preloved &middot; Indonesia</div>
                 <div class="secondary">PT Reloo Marketplace Indonesia</div>
             </td>
