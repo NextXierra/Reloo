@@ -29,5 +29,7 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="RAJAONGKIR_API_KEY" value=""/>
+        <env name="MOCK_CONTROL_ENABLED" value="true"/>
     </php>
 </phpunit>

@@ -25,7 +25,7 @@ class CheckoutPage extends Component
 
     public string $selectedShippingKey = '';
 
-    public string $paymentMethod = 'mock_qris';
+    public string $paymentMethod = 'qris';
 
     public string $customerNote = '';
 
@@ -79,6 +79,7 @@ class CheckoutPage extends Component
         $exists = Auth::user()->addresses()->whereKey($addressId)->exists();
         if ($exists) {
             $this->selectedAddressId = $addressId;
+            $this->selectedShippingKey = '';
             $this->showAddressForm = false;
             $this->errorMessage = null;
         }
@@ -132,6 +133,7 @@ class CheckoutPage extends Component
         });
 
         $this->selectedAddressId = $address->id;
+        $this->selectedShippingKey = '';
         $this->showAddressForm = false;
         $this->reset(['recipientName', 'phoneNumber', 'addressLine', 'districtName', 'cityName', 'provinceName', 'postalCode']);
         $this->errorMessage = null;
@@ -158,7 +160,13 @@ class CheckoutPage extends Component
             return;
         }
 
-        $rates = $this->resolveShippingRates($shippingProvider, $cart->totalWeightGrams(), $address->city_name);
+        $rates = $this->resolveShippingRates(
+            $shippingProvider,
+            $cart->totalWeightGrams(),
+            $address->city_name,
+            $address->postal_code,
+            $address->district_name
+        );
         $selectedRate = collect($rates)->firstWhere('key', $this->selectedShippingKey) ?? ($rates[0] ?? null);
 
         if (! $selectedRate) {
@@ -197,14 +205,19 @@ class CheckoutPage extends Component
     /**
      * @return list<array{key: string, courier_code: string, courier_service: string, label: string, cost: int, etd: string, formatted_cost: string}>
      */
-    private function resolveShippingRates(ShippingProvider $shippingProvider, int $weightGrams, string $cityName): array
-    {
+    private function resolveShippingRates(
+        ShippingProvider $shippingProvider,
+        int $weightGrams,
+        string $cityName,
+        ?string $postalCode = null,
+        ?string $districtName = null
+    ): array {
         return array_map(
             fn (array $rate): array => [
                 ...$rate,
                 'key' => $rate['courier_code'].':'.$rate['courier_service'],
             ],
-            $shippingProvider->getRates($weightGrams, $cityName)
+            $shippingProvider->getRates($weightGrams, $cityName, $postalCode, $districtName)
         );
     }
 
@@ -224,10 +237,13 @@ class CheckoutPage extends Component
         $rates = $this->resolveShippingRates(
             $shippingProvider,
             $cart->totalWeightGrams(),
-            $selectedAddress?->city_name ?? 'Jakarta Selatan'
+            $selectedAddress?->city_name ?? 'Jakarta Selatan',
+            $selectedAddress?->postal_code,
+            $selectedAddress?->district_name
         );
 
-        if ($this->selectedShippingKey === '' && $rates !== []) {
+        $availableKeys = array_column($rates, 'key');
+        if (($this->selectedShippingKey === '' || ! in_array($this->selectedShippingKey, $availableKeys, true)) && $rates !== []) {
             $this->selectedShippingKey = $rates[0]['key'];
         }
 

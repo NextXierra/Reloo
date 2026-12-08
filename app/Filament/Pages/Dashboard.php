@@ -58,6 +58,7 @@ class Dashboard extends BaseDashboard
                 ->label('Lihat toko')
                 ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                 ->color('gray')
+                ->extraAttributes(['class' => 'reloo-btn-ghost'])
                 ->url(url('/'))
                 ->openUrlInNewTab(),
 
@@ -65,6 +66,7 @@ class Dashboard extends BaseDashboard
                 ->label('Tambah produk')
                 ->icon(Heroicon::OutlinedPlus)
                 ->color('primary')
+                ->extraAttributes(['class' => 'reloo-btn-primary'])
                 ->url(fn (): string => ProductResource::getUrl('create')),
         ];
     }

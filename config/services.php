@@ -43,4 +43,16 @@ return [
         'driver' => env('SHIPPING_DRIVER', 'mock'),
     ],
 
+    'rajaongkir' => [
+        'api_key' => env('RAJAONGKIR_API_KEY'),
+        'base_url' => env('RAJAONGKIR_BASE_URL', 'https://rajaongkir.komerce.id/api/v1'),
+        'origin_id' => (int) env('RAJAONGKIR_DEFAULT_ORIGIN_ID', 17473),
+        'timeout' => (int) env('RAJAONGKIR_TIMEOUT', 10),
+        'verify_ssl' => filter_var(env('RAJAONGKIR_VERIFY_SSL', false), FILTER_VALIDATE_BOOLEAN),
+    ],
+
+    'mock_control' => [
+        'enabled' => filter_var(env('MOCK_CONTROL_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+    ],
+
 ];

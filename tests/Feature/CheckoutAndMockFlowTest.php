@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Contracts\PaymentGateway;
 use App\Contracts\ShippingProvider;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
@@ -9,6 +10,7 @@ use App\Enums\ProductCondition;
 use App\Enums\ShippingStatus;
 use App\Livewire\AddressBookPage;
 use App\Livewire\CheckoutPage;
+use App\Livewire\MockControlPage;
 use App\Livewire\PaymentPage;
 use App\Models\CartItem;
 use App\Models\Category;
@@ -19,6 +21,8 @@ use App\Models\UserAddress;
 use App\Services\CheckoutService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
@@ -158,7 +162,7 @@ class CheckoutAndMockFlowTest extends TestCase
         $this->assertTrue($firstAddress->fresh()->is_default);
     }
 
-    public function test_shipping_provider_returns_four_deterministic_mock_services(): void
+    public function test_shipping_provider_returns_four_deterministic_fallback_services_without_mock_labels(): void
     {
         $provider = app(ShippingProvider::class);
 
@@ -167,16 +171,77 @@ class CheckoutAndMockFlowTest extends TestCase
 
         $this->assertCount(4, $javaRatesFirst);
         $this->assertSame($javaRatesFirst, $javaRatesSecond);
-        $this->assertSame(['jne', 'sicepat', 'jnt', 'reloo'], array_column($javaRatesFirst, 'courier_code'));
-        $this->assertSame([24000, 36000, 28000, 28000], array_column($javaRatesFirst, 'cost'));
+        $this->assertSame(['jne', 'sicepat', 'jnt', 'anteraja'], array_column($javaRatesFirst, 'courier_code'));
+        $this->assertSame([24000, 36000, 28000, 26000], array_column($javaRatesFirst, 'cost'));
+        foreach ($javaRatesFirst as $rate) {
+            $this->assertStringNotContainsStringIgnoringCase('mock', $rate['label']);
+        }
 
         // Non-Java city adds Rp 4.000/kg surcharge (2 kg = +8.000) for standard couriers
         $outsideJavaRates = $provider->getRates(1500, 'Medan');
         $this->assertCount(4, $outsideJavaRates);
-        $this->assertSame([32000, 44000, 36000, 28000], array_column($outsideJavaRates, 'cost'));
+        $this->assertSame([32000, 44000, 36000, 34000], array_column($outsideJavaRates, 'cost'));
     }
 
-    public function test_checkout_places_order_decrements_stock_and_clears_cart(): void
+    public function test_shipping_provider_uses_live_rajaongkir_rates_when_configured_and_falls_back_cleanly(): void
+    {
+        Cache::flush();
+        config()->set('services.rajaongkir.api_key', 'test-rajaongkir-key');
+        config()->set('services.rajaongkir.base_url', 'https://rajaongkir.komerce.id/api/v1');
+        config()->set('services.rajaongkir.origin_id', 17473);
+
+        Http::fake([
+            'https://rajaongkir.komerce.id/api/v1/destination/domestic-destination*' => Http::response([
+                'data' => [
+                    ['id' => 17500, 'label' => 'Kebayoran Baru, Jakarta Selatan'],
+                ],
+            ], 200),
+            'https://rajaongkir.komerce.id/api/v1/calculate/domestic-cost' => Http::sequence()
+                ->push([
+                    'data' => [
+                        ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'service' => 'REG', 'cost' => 11000, 'etd' => '1-2 day'],
+                        ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'service' => 'YES', 'cost' => 24000, 'etd' => '1 day'],
+                    ],
+                ], 200)
+                ->push([
+                    'data' => [
+                        ['name' => 'SiCepat Ekspres', 'service' => 'SIUNT', 'cost' => 12500, 'etd' => '1-2'],
+                    ],
+                ], 200)
+                ->push([
+                    'data' => [
+                        ['name' => 'J&T Express', 'service' => 'EZ', 'cost' => 13000, 'etd' => '2-3 day'],
+                    ],
+                ], 200),
+        ]);
+
+        $provider = app(ShippingProvider::class);
+        $rates = $provider->getRates(1000, 'Jakarta Selatan', '12190', 'Kebayoran Baru');
+
+        $this->assertNotEmpty($rates);
+        $this->assertSame('JNE REG', $rates[0]['label']);
+        $this->assertSame(11000, $rates[0]['cost']);
+        $this->assertSame('1–2 hari', $rates[0]['etd']);
+        $this->assertTrue($rates[0]['is_live']);
+
+        // Second call uses cache (no extra HTTP requests)
+        $cachedRates = $provider->getRates(1000, 'Jakarta Selatan', '12190', 'Kebayoran Baru');
+        $this->assertSame($rates, $cachedRates);
+        Http::assertSentCount(4);
+
+        // API offline / 500 falls back cleanly to calibrated rates
+        Cache::flush();
+        Http::fake([
+            'https://rajaongkir.komerce.id/api/v1/*' => Http::response([], 500),
+        ]);
+
+        $fallbackProvider = app(ShippingProvider::class);
+        $fallbackRates = $fallbackProvider->getRates(1000, 'Medan', '20111', 'Medan Barat');
+        $this->assertCount(4, $fallbackRates);
+        $this->assertSame(16000, $fallbackRates[0]['cost']);
+    }
+
+    public function test_checkout_places_order_decrements_stock_clears_cart_and_generates_realistic_qris_and_va(): void
     {
         $address = UserAddress::create([
             'user_id' => $this->customer->id,
@@ -205,7 +270,7 @@ class CheckoutAndMockFlowTest extends TestCase
             ->test(CheckoutPage::class)
             ->set('selectedAddressId', $address->id)
             ->set('selectedShippingKey', 'jne:REG')
-            ->set('paymentMethod', 'mock_qris')
+            ->set('paymentMethod', 'qris')
             ->set('customerNote', 'Mohon bubble wrap')
             ->call('placeOrder')
             ->assertDispatched('cart-updated');
@@ -218,9 +283,34 @@ class CheckoutAndMockFlowTest extends TestCase
         $this->assertSame(5712000, $order->total_amount);
         $this->assertSame('Mohon bubble wrap', $order->customer_note);
         $this->assertSame(PaymentStatus::Pending, $order->payment->status);
+        $this->assertSame('qris', $order->payment->payment_method);
+        $this->assertSame('reloo_pay', $order->payment->gateway);
+        $this->assertStringStartsWith('PAY-', $order->payment->transaction_id);
+        $this->assertStringNotContainsStringIgnoringCase('mock', $order->payment->transaction_id);
+        $this->assertStringNotContainsStringIgnoringCase('mock', (string) ($order->payment->payload['qr_string'] ?? ''));
         $this->assertSame(ShippingStatus::Pending, $order->shipment->status);
         $this->assertSame(2, $this->product->fresh()->stock);
         $this->assertSame(0, CartItem::where('user_id', $this->customer->id)->count());
+
+        // Second checkout with BRI Virtual Account (BRIVA)
+        CartItem::create([
+            'user_id' => $this->customer->id,
+            'product_id' => $this->product->id,
+            'quantity' => 1,
+        ]);
+
+        Livewire::actingAs($this->customer)
+            ->test(CheckoutPage::class)
+            ->set('selectedAddressId', $address->id)
+            ->set('selectedShippingKey', 'jne:REG')
+            ->set('paymentMethod', 'va_briva')
+            ->call('placeOrder')
+            ->assertDispatched('cart-updated');
+
+        $brivaOrder = Order::where('user_id', $this->customer->id)->latest('id')->firstOrFail();
+        $this->assertSame('va_briva', $brivaOrder->payment->payment_method);
+        $this->assertMatchesRegularExpression('/^77777\d{11}$/', (string) $brivaOrder->payment->vaNumber());
+        $this->assertSame('BRI', $brivaOrder->payment->bankCode());
     }
 
     public function test_checkout_fails_cleanly_on_insufficient_stock_without_negative_stock(): void
@@ -249,7 +339,7 @@ class CheckoutAndMockFlowTest extends TestCase
             ->test(CheckoutPage::class)
             ->set('selectedAddressId', $address->id)
             ->set('selectedShippingKey', 'jne:REG')
-            ->set('paymentMethod', 'mock_qris')
+            ->set('paymentMethod', 'qris')
             ->call('placeOrder')
             ->assertSet('errorMessage', "Stok {$this->product->name} tidak mencukupi");
 
@@ -258,7 +348,7 @@ class CheckoutAndMockFlowTest extends TestCase
         $this->assertSame(1, CartItem::where('user_id', $this->customer->id)->count());
     }
 
-    public function test_payment_page_enforces_owner_or_admin_and_simulates_success_failure_and_proof_upload(): void
+    public function test_payment_page_enforces_owner_or_admin_and_renders_qris_va_without_mock_copy(): void
     {
         Storage::fake('public');
 
@@ -276,75 +366,71 @@ class CheckoutAndMockFlowTest extends TestCase
 
         $checkout = app(CheckoutService::class);
 
-        // Order 1: simulate success
+        // Order 1: QRIS
         CartItem::create([
             'user_id' => $this->customer->id,
             'product_id' => $this->product->id,
             'quantity' => 1,
         ]);
 
-        $orderForSuccess = $checkout->placeOrder(
+        $qrisOrder = $checkout->placeOrder(
             $this->customer,
             $address,
             ['courier_code' => 'jne', 'courier_service' => 'REG', 'cost' => 12000],
-            'mock_qris'
+            'qris'
         );
 
-        // Access checks: other customer gets 403; owner & admin get 200
         $this->actingAs($this->otherCustomer)
-            ->get(route('payment.show', $orderForSuccess))
+            ->get(route('payment.show', $qrisOrder))
             ->assertForbidden();
 
         $this->actingAs($this->customer)
-            ->get(route('payment.show', $orderForSuccess))
-            ->assertOk();
+            ->get(route('payment.show', $qrisOrder))
+            ->assertOk()
+            ->assertSee('Pindai kode QRIS')
+            ->assertSee('Cek status pembayaran')
+            ->assertDontSee('Mock', false)
+            ->assertDontSee('Simulasikan', false)
+            ->assertDontSee('palsu', false);
 
         $this->actingAs($this->admin)
-            ->get(route('payment.show', $orderForSuccess))
+            ->get(route('payment.show', $qrisOrder))
             ->assertOk();
 
-        // Simulate Success -> payment paid & order processing
-        Livewire::actingAs($this->customer)
-            ->test(PaymentPage::class, ['order' => $orderForSuccess])
-            ->call('simulateSuccess')
-            ->assertSet('feedback', 'Pembayaran berhasil disimulasikan dan pesanan sedang diproses');
+        // Check status while pending, then after paid via gateway
+        $page = Livewire::actingAs($this->customer)
+            ->test(PaymentPage::class, ['order' => $qrisOrder])
+            ->call('checkStatus')
+            ->assertSet('feedback', 'Pembayaran belum terdeteksi. Jika Anda baru saja melakukan pembayaran, tunggu beberapa saat lalu cek kembali');
 
-        $orderForSuccess->refresh();
-        $this->assertSame(OrderStatus::Processing, $orderForSuccess->status);
-        $this->assertSame(PaymentStatus::Paid, $orderForSuccess->payment->status);
-        $this->assertNotNull($orderForSuccess->payment->paid_at);
+        app(PaymentGateway::class)->simulateSuccess($qrisOrder);
 
-        // Order 2: simulate failure -> cancelled & stock restored (idempotent)
-        $stockBeforeOrder2 = $this->product->fresh()->stock; // 3
+        $page->call('checkStatus')
+            ->assertSet('feedback', 'Pembayaran telah terkonfirmasi dan pesanan sedang dikemas');
+
+        // Order 2: BCA Virtual Account
         CartItem::create([
             'user_id' => $this->customer->id,
             'product_id' => $this->product->id,
-            'quantity' => 2,
+            'quantity' => 1,
         ]);
 
-        $orderForFailure = $checkout->placeOrder(
+        $vaOrder = $checkout->placeOrder(
             $this->customer,
             $address,
             ['courier_code' => 'jne', 'courier_service' => 'REG', 'cost' => 12000],
-            'mock_qris'
+            'va_bca'
         );
 
-        $this->assertSame($stockBeforeOrder2 - 2, $this->product->fresh()->stock);
+        $this->actingAs($this->customer)
+            ->get(route('payment.show', $vaOrder))
+            ->assertOk()
+            ->assertSee('BCA Virtual Account')
+            ->assertSee($vaOrder->payment->formattedVaNumber())
+            ->assertDontSee('Mock', false)
+            ->assertDontSee('Simulasikan', false);
 
-        Livewire::actingAs($this->customer)
-            ->test(PaymentPage::class, ['order' => $orderForFailure])
-            ->call('simulateFailure');
-
-        $orderForFailure->refresh();
-        $this->assertSame(OrderStatus::Cancelled, $orderForFailure->status);
-        $this->assertSame(PaymentStatus::Expired, $orderForFailure->payment->status);
-        $this->assertSame($stockBeforeOrder2, $this->product->fresh()->stock);
-
-        // Idempotent repeat cancelAndRestock must not double-restock
-        $checkout->cancelAndRestock($orderForFailure, 'Ulang pembatalan');
-        $this->assertSame($stockBeforeOrder2, $this->product->fresh()->stock);
-
-        // Order 3: upload bukti transfer -> waiting_verification + proof attached
+        // Order 3: Legacy manual bank transfer proof upload
         CartItem::create([
             'user_id' => $this->customer->id,
             'product_id' => $this->product->id,
@@ -369,5 +455,111 @@ class CheckoutAndMockFlowTest extends TestCase
         $this->assertSame(PaymentStatus::WaitingVerification, $orderForUpload->payment->status);
         $this->assertNotNull($orderForUpload->payment->getFirstMedia('proof'));
         $this->assertNotEmpty($orderForUpload->payment->proofUrl());
+    }
+
+    public function test_mock_control_page_controls_payment_and_shipping_lifecycle(): void
+    {
+        $address = UserAddress::create([
+            'user_id' => $this->customer->id,
+            'recipient_name' => 'Budi Santoso',
+            'phone_number' => '081234567890',
+            'address_line' => 'Jl. Sudirman Kav. 52',
+            'district_name' => 'Kebayoran Baru',
+            'city_name' => 'Jakarta Selatan',
+            'province_name' => 'DKI Jakarta',
+            'postal_code' => '12190',
+            'is_default' => true,
+        ]);
+
+        // Access control when disabled
+        config()->set('services.mock_control.enabled', false);
+        $this->get(route('mock.control'))->assertNotFound();
+        $this->actingAs($this->customer)->get(route('mock.control'))->assertNotFound();
+        $this->actingAs($this->admin)->get(route('mock.control'))->assertOk();
+
+        // Enabled for local / test control
+        config()->set('services.mock_control.enabled', true);
+        $this->get(route('mock.control'))->assertOk()->assertSee('Kontrol Pembayaran');
+
+        $checkout = app(CheckoutService::class);
+
+        CartItem::create([
+            'user_id' => $this->customer->id,
+            'product_id' => $this->product->id,
+            'quantity' => 1,
+        ]);
+
+        $order = $checkout->placeOrder(
+            $this->customer,
+            $address,
+            ['courier_code' => 'jne', 'courier_service' => 'REG', 'cost' => 12000],
+            'va_bca'
+        );
+
+        $control = Livewire::test(MockControlPage::class);
+
+        // Cannot ship before payment is settled
+        $control->call('setShippingStatus', $order->id, ShippingStatus::PickedUp->value)
+            ->assertSet('feedbackType', 'error');
+
+        // Mark payment paid -> Processing + Packing
+        $control->call('markPaymentPaid', $order->id)
+            ->assertSet('feedbackType', 'success');
+
+        $order->refresh();
+        $this->assertSame(PaymentStatus::Paid, $order->payment->status);
+        $this->assertSame(OrderStatus::Processing, $order->status);
+        $this->assertSame(ShippingStatus::Packing, $order->shipment->status);
+
+        // PickedUp -> realistic AWB without MOCK-
+        $control->call('setShippingStatus', $order->id, ShippingStatus::PickedUp->value);
+        $order->refresh();
+        $this->assertSame(OrderStatus::Shipped, $order->status);
+        $this->assertSame(ShippingStatus::PickedUp, $order->shipment->status);
+        $this->assertMatchesRegularExpression('/^JNE\d{14}$/', (string) $order->shipment->tracking_number);
+
+        // InTransit -> OutForDelivery -> Delivered
+        $control->call('setShippingStatus', $order->id, ShippingStatus::InTransit->value);
+        $this->assertSame(ShippingStatus::InTransit, $order->fresh()->shipment->status);
+
+        $control->call('setShippingStatus', $order->id, ShippingStatus::OutForDelivery->value);
+        $this->assertSame(ShippingStatus::OutForDelivery, $order->fresh()->shipment->status);
+
+        // Custom tracking checkpoint
+        $control->set("customNotes.{$order->id}", 'Kurir sudah tiba di depan gerbang')
+            ->call('addTrackingNote', $order->id);
+
+        $history = $order->fresh()->shipment->mock_tracking_history;
+        $this->assertSame('Kurir sudah tiba di depan gerbang', end($history)['note']);
+
+        // Delivered -> Order Completed
+        $control->call('setShippingStatus', $order->id, ShippingStatus::Delivered->value);
+        $order->refresh();
+        $this->assertSame(ShippingStatus::Delivered, $order->shipment->status);
+        $this->assertSame(OrderStatus::Completed, $order->status);
+        $this->assertNotNull($order->shipment->delivered_at);
+
+        // Second order: Expired restores stock
+        $stockBefore = $this->product->fresh()->stock;
+        CartItem::create([
+            'user_id' => $this->customer->id,
+            'product_id' => $this->product->id,
+            'quantity' => 2,
+        ]);
+
+        $expiredOrder = $checkout->placeOrder(
+            $this->customer,
+            $address,
+            ['courier_code' => 'jnt', 'courier_service' => 'EZ', 'cost' => 14000],
+            'qris'
+        );
+
+        $this->assertSame($stockBefore - 2, $this->product->fresh()->stock);
+
+        $control->call('markPaymentExpired', $expiredOrder->id);
+        $expiredOrder->refresh();
+        $this->assertSame(OrderStatus::Cancelled, $expiredOrder->status);
+        $this->assertSame(PaymentStatus::Expired, $expiredOrder->payment->status);
+        $this->assertSame($stockBefore, $this->product->fresh()->stock);
     }
 }

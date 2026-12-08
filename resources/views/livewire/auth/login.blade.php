@@ -40,7 +40,9 @@ new #[Layout('components.layouts.auth')] #[Title('Masuk ke Reloo')] class extend
         RateLimiter::clear($this->throttleKey());
         Session::regenerate();
 
-        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+        $default = Auth::user()->hasRole('admin') ? '/admin' : route('dashboard', absolute: false);
+
+        $this->redirectIntended(default: $default, navigate: false);
     }
 
     /**

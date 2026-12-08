@@ -252,7 +252,13 @@ class FilamentAdminResourcesTest extends TestCase
         $this->assertSame(ShippingStatus::InTransit, $order->shipment->status);
         $this->assertSame(OrderStatus::Shipped, $order->status);
 
-        // Advance from InTransit -> Delivered & Order Completed
+        // Advance from InTransit -> OutForDelivery
+        $viewTest->callAction('advance_tracking');
+        $order->refresh();
+        $this->assertSame(ShippingStatus::OutForDelivery, $order->shipment->status);
+        $this->assertSame(OrderStatus::Shipped, $order->status);
+
+        // Advance from OutForDelivery -> Delivered & Order Completed
         $viewTest->callAction('advance_tracking');
         $order->refresh();
         $this->assertSame(ShippingStatus::Delivered, $order->shipment->status);

@@ -1,5 +1,5 @@
 <x-filament-widgets::widget>
-    <section class="reloo-graphite-card" style="padding:24px;display:flex;flex-direction:column;gap:20px;height:100%;">
+    <section class="reloo-graphite-card" style="padding:24px;display:flex;flex-direction:column;gap:20px;height:100%;box-sizing:border-box;">
         <div>
             <h2 style="margin:0;font-size:15px;line-height:20px;font-weight:500;color:#171717;">Penjualan per kategori</h2>
             <p style="margin:4px 0 0;font-size:12px;line-height:16px;color:#737373;">Kontribusi omset {{ $currentMonthLabel }}</p>

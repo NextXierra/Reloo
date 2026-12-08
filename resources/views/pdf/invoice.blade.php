@@ -152,11 +152,7 @@
 <body>
 @php
     $address = $order->shipping_address ?? [];
-    $paymentLabel = match ($order->payment?->payment_method) {
-        'mock_qris', 'qris' => 'QRIS',
-        'mock_bank_transfer', 'bca_transfer', 'mandiri_transfer' => 'Transfer Bank',
-        default => $order->payment?->payment_method ?? '-',
-    };
+    $paymentLabel = $order->payment?->methodLabel() ?? '-';
     $paymentStatusLabel = $order->payment?->status?->getLabel() ?? '-';
     $paymentStatusColor = $order->payment?->status?->textHex() ?? '#5E554A';
     $hashId = substr(md5($order->order_number . ($order->created_at?->toIso8601String() ?? '')), 0, 16);

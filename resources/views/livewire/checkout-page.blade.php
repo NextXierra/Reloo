@@ -198,8 +198,18 @@
                     @foreach($paymentMethods as $methodKey => $methodLabel)
                         @php
                             $isPay = $paymentMethod === $methodKey;
-                            $isQris = $methodKey === 'mock_qris';
-                            $chips = $isQris ? ['BCA', 'Mandiri', 'GoPay', 'OVO', 'DANA', 'ShopeePay'] : ['BCA', 'Mandiri'];
+                            $isQris = $methodKey === 'qris';
+                            $badge = match ($methodKey) {
+                                'qris' => 'QRIS',
+                                'va_bca' => 'BCA',
+                                'va_briva' => 'BRI',
+                                'va_mandiri' => 'MANDIRI',
+                                'va_bni' => 'BNI',
+                                default => 'PAY',
+                            };
+                            $subtitle = $isQris
+                                ? 'Scan QR lewat BCA Mobile, Livin\', BRImo, GoPay, OVO, DANA, atau ShopeePay'
+                                : 'Nomor Virtual Account diterbitkan otomatis dan terverifikasi instan';
                         @endphp
                         <label
                             wire:key="pay-method-{{ $methodKey }}"
@@ -217,15 +227,25 @@
                                         <span class="w-2 h-2 rounded-full bg-[#5B21E6]"></span>
                                     @endif
                                 </span>
-                                <div class="flex-1 space-y-2">
-                                    <span class="text-[13px] leading-[20px] font-medium text-[#1F1B16] block">
-                                        {{ $isQris ? 'QRIS instan' : 'Transfer bank manual' }}
-                                    </span>
-                                    <div class="flex flex-wrap gap-2">
-                                        @foreach($chips as $channel)
-                                            <span class="px-2 py-1 rounded-[6px] bg-[#FDFBF7] border border-[#E6E0D6] text-[11px] leading-[16px] text-[#5E554A]">{{ $channel }}</span>
-                                        @endforeach
+                                <div class="flex-1 min-w-0 space-y-1">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[13px] leading-[20px] font-medium text-[#1F1B16]">
+                                            {{ $methodLabel }}
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded-[6px] bg-[#EFE9DF] border border-[#E6E0D6] font-mono text-[11px] leading-[16px] font-medium text-[#1F1B16] shrink-0">
+                                            {{ $badge }}
+                                        </span>
                                     </div>
+                                    <p class="text-[12px] leading-[18px] text-[#7B7266]">
+                                        {{ $subtitle }}
+                                    </p>
+                                    @if($isQris)
+                                        <div class="flex flex-wrap gap-1.5 pt-1">
+                                            @foreach(['BCA', 'Mandiri', 'BRI', 'GoPay', 'OVO', 'DANA', 'ShopeePay'] as $channel)
+                                                <span class="px-2 py-0.5 rounded-[6px] bg-[#FDFBF7] border border-[#E6E0D6] text-[11px] leading-[16px] text-[#5E554A]">{{ $channel }}</span>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
                         </label>

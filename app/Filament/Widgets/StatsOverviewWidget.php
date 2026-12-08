@@ -9,21 +9,15 @@ use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
 use Carbon\CarbonImmutable;
-use Filament\Widgets\StatsOverviewWidget as BaseStatsOverviewWidget;
-use Filament\Widgets\StatsOverviewWidget\Stat;
+use Filament\Widgets\Widget;
 
-class StatsOverviewWidget extends BaseStatsOverviewWidget
+class StatsOverviewWidget extends Widget
 {
     protected static ?int $sort = 1;
 
-    protected int|string|array $columnSpan = 'full';
+    protected string $view = 'filament.widgets.stats-overview-widget';
 
-    /** @var int|array<string, ?int>|null */
-    protected int|array|null $columns = [
-        'default' => 1,
-        'sm' => 2,
-        'xl' => 4,
-    ];
+    protected int|string|array $columnSpan = 'full';
 
     private const FULL_MONTHS = [
         1 => 'Januari',
@@ -40,7 +34,10 @@ class StatsOverviewWidget extends BaseStatsOverviewWidget
         12 => 'Desember',
     ];
 
-    protected function getStats(): array
+    /**
+     * @return array<string, mixed>
+     */
+    protected function getViewData(): array
     {
         $now = CarbonImmutable::now();
         $currentMonthStart = $now->startOfMonth();
@@ -72,13 +69,13 @@ class StatsOverviewWidget extends BaseStatsOverviewWidget
         if ($prevSales > 0) {
             $pctChange = (int) round((($currentSales - $prevSales) / $prevSales) * 100);
             $salesDeltaLabel = ($pctChange >= 0 ? '+' : '')."{$pctChange}% vs {$prevMonthName}";
-            $salesDeltaColor = $currentSales >= $prevSales ? 'success' : 'gray';
+            $salesDeltaPositive = $currentSales >= $prevSales;
         } elseif ($currentSales > 0) {
             $salesDeltaLabel = "Baru bulan ini vs {$prevMonthName}";
-            $salesDeltaColor = 'success';
+            $salesDeltaPositive = true;
         } else {
             $salesDeltaLabel = 'Belum ada omset bulan ini';
-            $salesDeltaColor = 'gray';
+            $salesDeltaPositive = false;
         }
 
         $totalOrders = Order::query()->count();
@@ -92,13 +89,13 @@ class StatsOverviewWidget extends BaseStatsOverviewWidget
                 $orderDiff < 0 => "{$orderDiff} pesanan vs {$prevMonthName}",
                 default => "Sama dengan {$prevMonthName}",
             };
-            $ordersDeltaColor = $orderDiff >= 0 ? 'success' : 'gray';
+            $ordersDeltaPositive = $orderDiff >= 0;
         } elseif ($currentMonthOrders > 0) {
             $ordersDeltaLabel = "+{$currentMonthOrders} pesanan bulan ini";
-            $ordersDeltaColor = 'success';
+            $ordersDeltaPositive = true;
         } else {
             $ordersDeltaLabel = 'Belum ada pesanan bulan ini';
-            $ordersDeltaColor = 'gray';
+            $ordersDeltaPositive = false;
         }
 
         $pendingOrders = Order::query()->where('status', OrderStatus::PendingPayment)->count();
@@ -132,23 +129,40 @@ class StatsOverviewWidget extends BaseStatsOverviewWidget
             : "{$categoriesCount} kategori aktif";
 
         return [
-            Stat::make('Total omset', 'Rp '.number_format($totalOmset, 0, ',', '.'))
-                ->description($salesDeltaLabel)
-                ->color($salesDeltaColor),
-
-            Stat::make('Total pesanan', number_format($totalOrders, 0, ',', '.'))
-                ->description($ordersDeltaLabel)
-                ->color($ordersDeltaColor),
-
-            Stat::make('Menunggu pembayaran', number_format($pendingOrders, 0, ',', '.'))
-                ->description($pendingDeltaLabel)
-                ->color('gray')
-                ->url(OrderResource::getUrl('index')),
-
-            Stat::make('Produk aktif', number_format($activeProducts, 0, ',', '.'))
-                ->description($productMeta)
-                ->color($lowStockCount > 0 ? 'warning' : 'gray')
-                ->url(ProductResource::getUrl('index')),
+            'cards' => [
+                [
+                    'label' => 'Total omset',
+                    'value' => 'Rp '.number_format($totalOmset, 0, ',', '.'),
+                    'delta' => $salesDeltaLabel,
+                    'positive' => $salesDeltaPositive,
+                    'tnum_delta' => false,
+                    'url' => null,
+                ],
+                [
+                    'label' => 'Total pesanan',
+                    'value' => number_format($totalOrders, 0, ',', '.'),
+                    'delta' => $ordersDeltaLabel,
+                    'positive' => $ordersDeltaPositive,
+                    'tnum_delta' => false,
+                    'url' => null,
+                ],
+                [
+                    'label' => 'Menunggu pembayaran',
+                    'value' => number_format($pendingOrders, 0, ',', '.'),
+                    'delta' => $pendingDeltaLabel,
+                    'positive' => false,
+                    'tnum_delta' => false,
+                    'url' => OrderResource::getUrl('index'),
+                ],
+                [
+                    'label' => 'Produk aktif',
+                    'value' => number_format($activeProducts, 0, ',', '.'),
+                    'delta' => $productMeta,
+                    'positive' => false,
+                    'tnum_delta' => true,
+                    'url' => ProductResource::getUrl('index'),
+                ],
+            ],
         ];
     }
 }

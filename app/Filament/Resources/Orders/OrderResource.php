@@ -14,6 +14,7 @@ use App\Filament\Resources\Orders\RelationManagers\ItemsRelationManager;
 use App\Models\Order;
 use App\Services\CheckoutService;
 use BackedEnum;
+use Carbon\CarbonInterface;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
@@ -24,9 +25,13 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontFamily;
+use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Route;
 use UnitEnum;
 
@@ -107,6 +112,7 @@ class OrderResource extends Resource
                     ->schema([
                         TextEntry::make('payment.payment_method')
                             ->label('Metode')
+                            ->formatStateUsing(fn (Order $record): string => $record->payment?->methodLabel() ?? '-')
                             ->placeholder('-'),
 
                         TextEntry::make('payment.status')
@@ -201,48 +207,81 @@ class OrderResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['user', 'payment', 'shipment']))
             ->defaultSort('created_at', 'desc')
+            ->heading('Daftar pesanan')
+            ->headerActions([
+                Action::make('updated_at')
+                    ->label(fn (): string => 'Diperbarui '.self::formatIndonesianShortDate(now()))
+                    ->link()
+                    ->disabled()
+                    ->extraAttributes([
+                        'class' => 'reloo-mono',
+                        'style' => "opacity:1 !important;cursor:default;pointer-events:none;font-family:'Geist Mono',monospace;font-size:12px;line-height:16px;color:#737373;white-space:nowrap;font-variant-numeric:tabular-nums;",
+                    ]),
+            ])
+            ->emptyStateHeading('Tidak ada pesanan ditemukan')
             ->columns([
                 TextColumn::make('order_number')
-                    ->label('No. Pesanan')
+                    ->label('Invoice')
                     ->searchable()
                     ->sortable()
-                    ->copyable(),
+                    ->fontFamily(FontFamily::Mono)
+                    ->weight(FontWeight::Medium)
+                    ->extraAttributes([
+                        'class' => 'reloo-mono',
+                        'style' => 'font-size: 12px; line-height: 16px; font-weight: 500; color: #171717; white-space: nowrap;',
+                    ]),
 
                 TextColumn::make('user.name')
                     ->label('Pelanggan')
                     ->searchable()
                     ->sortable()
+                    ->weight(FontWeight::Medium)
                     ->description(fn (Order $record): string => $record->user?->email ?? ''),
 
-                TextColumn::make('status')
-                    ->label('Status pesanan')
-                    ->badge()
+                ViewColumn::make('created_at')
+                    ->label('Tanggal')
+                    ->view('filament.tables.columns.order-date')
                     ->sortable(),
-
-                TextColumn::make('payment.status')
-                    ->label('Pembayaran')
-                    ->badge(),
-
-                TextColumn::make('shipment.tracking_number')
-                    ->label('Resi')
-                    ->placeholder('Belum ada')
-                    ->copyable(),
 
                 TextColumn::make('total_amount')
                     ->label('Total')
                     ->formatStateUsing(fn (int $state): string => self::formatIdr($state))
+                    ->sortable()
+                    ->fontFamily(FontFamily::Mono)
+                    ->weight(FontWeight::Medium)
+                    ->extraAttributes([
+                        'class' => 'reloo-mono',
+                        'style' => 'font-size: 12px; line-height: 16px; font-weight: 500; color: #171717; white-space: nowrap;',
+                    ]),
+
+                ViewColumn::make('status')
+                    ->label('Status pesanan')
+                    ->view('filament.tables.columns.order-status-dot')
                     ->sortable(),
 
-                TextColumn::make('created_at')
-                    ->label('Tanggal')
-                    ->dateTime('d M Y H:i')
-                    ->sortable(),
+                ViewColumn::make('payment_status')
+                    ->label('Pembayaran')
+                    ->view('filament.tables.columns.payment-status-dot'),
+
+                ViewColumn::make('shipment_info')
+                    ->label('Pengiriman')
+                    ->view('filament.tables.columns.shipment-info'),
             ])
+            ->recordActionsColumnLabel('Aksi')
             ->recordActions([
-                ViewAction::make(),
-                ...self::workflowActions(),
-            ]);
+                ViewAction::make()
+                    ->label('Kelola')
+                    ->icon(null)
+                    ->button()
+                    ->color('gray')
+                    ->extraAttributes([
+                        'class' => 'reloo-btn-secondary',
+                        'style' => 'height: 32px; padding: 0 12px; font-size: 12px; line-height: 16px; font-weight: 500;',
+                    ]),
+            ])
+            ->toolbarActions([]);
     }
 
     /**
@@ -267,7 +306,7 @@ class OrderResource extends Resource
                 }),
 
             Action::make('generate_waybill')
-                ->label('Generate Resi Mock & Kirim')
+                ->label('Terbitkan Resi & Kirim')
                 ->icon(Heroicon::OutlinedTruck)
                 ->color('primary')
                 ->visible(fn (Order $record): bool => $record->status === OrderStatus::Processing
@@ -283,7 +322,7 @@ class OrderResource extends Resource
                 }),
 
             Action::make('advance_tracking')
-                ->label('Majukan Status Tracking Mock')
+                ->label('Perbarui Status Pengiriman')
                 ->icon(Heroicon::OutlinedArrowPath)
                 ->color('info')
                 ->visible(fn (Order $record): bool => $record->status === OrderStatus::Shipped
@@ -352,5 +391,27 @@ class OrderResource extends Resource
     private static function formatIdr(int $amount): string
     {
         return 'Rp '.number_format($amount, 0, ',', '.');
+    }
+
+    private static function formatIndonesianShortDate(CarbonInterface $date): string
+    {
+        $months = [
+            1 => 'Jan',
+            2 => 'Feb',
+            3 => 'Mar',
+            4 => 'Apr',
+            5 => 'Mei',
+            6 => 'Jun',
+            7 => 'Jul',
+            8 => 'Agu',
+            9 => 'Sep',
+            10 => 'Okt',
+            11 => 'Nov',
+            12 => 'Des',
+        ];
+
+        $month = $months[(int) $date->format('n')] ?? $date->format('M');
+
+        return $date->format('d').' '.$month.' '.$date->format('Y');
     }
 }

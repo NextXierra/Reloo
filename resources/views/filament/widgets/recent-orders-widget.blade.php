@@ -8,7 +8,8 @@
 
             <a
                 href="{{ $ordersIndexUrl }}"
-                style="height:36px;padding:0 12px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;font-size:13px;line-height:20px;font-weight:500;color:#525252;text-decoration:none;white-space:nowrap;"
+                class="reloo-btn-ghost"
+                style="height:36px;padding:0 12px;gap:6px;"
             >
                 <span>Semua pesanan</span>
                 <x-unslop-icon name="arrow_right" size="15" style="color:#737373;" />
@@ -29,11 +30,11 @@
                 </thead>
                 <tbody>
                     @forelse($recentOrders as $order)
-                        <tr style="border-top:1px solid #E5E5E7;">
-                            <td class="reloo-mono" style="padding:16px 24px;font-size:12px;line-height:16px;font-weight:500;color:#171717;white-space:nowrap;">
+                        <tr class="reloo-recent-row" style="border-top:1px solid #E5E5E7;">
+                            <td class="reloo-mono" style="padding:16px 24px;font-size:12px;line-height:16px;font-weight:500;color:#171717;white-space:nowrap;vertical-align:middle;">
                                 {{ $order->order_number }}
                             </td>
-                            <td style="padding:16px 24px;">
+                            <td style="padding:16px 24px;vertical-align:middle;">
                                 <span style="display:block;font-size:13px;line-height:20px;font-weight:500;color:#171717;">
                                     {{ $order->user?->name ?? '-' }}
                                 </span>
@@ -41,23 +42,24 @@
                                     {{ $order->user?->email ?? '' }}
                                 </span>
                             </td>
-                            <td class="reloo-mono" style="padding:16px 24px;font-size:12px;line-height:16px;font-weight:500;color:#171717;white-space:nowrap;">
+                            <td class="reloo-mono" style="padding:16px 24px;font-size:12px;line-height:16px;font-weight:500;color:#171717;white-space:nowrap;vertical-align:middle;">
                                 {{ $order->formattedTotal() }}
                             </td>
-                            <td style="padding:16px 24px;white-space:nowrap;font-size:12px;line-height:16px;">
+                            <td style="padding:16px 24px;white-space:nowrap;vertical-align:middle;">
                                 <x-status-dot :meta="$order->status->statusMeta()" />
                             </td>
-                            <td style="padding:16px 24px;white-space:nowrap;font-size:12px;line-height:16px;">
+                            <td style="padding:16px 24px;white-space:nowrap;vertical-align:middle;">
                                 @if($order->payment)
                                     <x-status-dot :meta="$order->payment->status->statusMeta()" />
                                 @else
-                                    <span style="font-size:12px;color:#737373;">-</span>
+                                    <span style="font-size:12px;line-height:16px;color:#737373;">-</span>
                                 @endif
                             </td>
-                            <td style="padding:16px 24px;text-align:right;white-space:nowrap;">
+                            <td style="padding:16px 24px;text-align:right;white-space:nowrap;vertical-align:middle;">
                                 <a
                                     href="{{ \App\Filament\Resources\Orders\OrderResource::getUrl('view', ['record' => $order]) }}"
-                                    style="display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border-radius:8px;background-color:#F4F4F5;border:1px solid #E5E5E7;font-size:12px;line-height:16px;font-weight:500;color:#171717;text-decoration:none;"
+                                    class="reloo-btn-secondary"
+                                    style="height:32px;padding:0 12px;font-size:12px;line-height:16px;"
                                 >
                                     Rincian
                                 </a>

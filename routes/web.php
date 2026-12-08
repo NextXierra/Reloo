@@ -7,6 +7,7 @@ use App\Livewire\CatalogPage;
 use App\Livewire\CheckoutPage;
 use App\Livewire\CustomerDashboardPage;
 use App\Livewire\HomePage;
+use App\Livewire\MockControlPage;
 use App\Livewire\OrderDetailPage;
 use App\Livewire\OrderHistoryPage;
 use App\Livewire\PaymentPage;
@@ -18,6 +19,7 @@ Route::get('/', HomePage::class)->name('home');
 Route::get('/catalog', CatalogPage::class)->name('catalog');
 Route::get('/products/{product:slug}', ProductDetailPage::class)->name('products.show');
 Route::get('/cart', CartPage::class)->name('cart');
+Route::get('/mock-control', MockControlPage::class)->name('mock.control');
 
 Route::get('/dashboard', CustomerDashboardPage::class)
     ->middleware(['auth', 'verified'])

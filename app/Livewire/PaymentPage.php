@@ -14,7 +14,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 
 /**
- * Customer payment instructions and Mock Payment Gateway simulator panel.
+ * Customer payment instructions for QRIS, Virtual Account, and manual transfer verification.
  */
 #[Layout('layouts.store')]
 #[Title('Pembayaran')]
@@ -38,16 +38,24 @@ class PaymentPage extends Component
         $this->order = $order->loadMissing(['items.product.media', 'payment.media', 'shipment']);
     }
 
-    public function simulateSuccess(PaymentGateway $gateway): void
+    public function checkStatus(): void
     {
-        $this->order = $gateway->simulateSuccess($this->order);
-        $this->feedback = 'Pembayaran berhasil disimulasikan dan pesanan sedang diproses';
-    }
+        $this->order = $this->order->fresh(['items.product.media', 'payment.media', 'shipment']);
+        $payment = $this->order->payment;
 
-    public function simulateFailure(PaymentGateway $gateway): void
-    {
-        $this->order = $gateway->simulateFailure($this->order, PaymentStatus::Expired);
-        $this->feedback = 'Pembayaran ditandai kedaluwarsa dan stok produk telah dikembalikan';
+        if ($payment?->status === PaymentStatus::Paid) {
+            $this->feedback = 'Pembayaran telah terkonfirmasi dan pesanan sedang dikemas';
+
+            return;
+        }
+
+        if ($this->order->status === OrderStatus::Cancelled || in_array($payment?->status, [PaymentStatus::Expired, PaymentStatus::Failed], true)) {
+            $this->feedback = 'Batas waktu pembayaran telah berakhir atau transaksi dibatalkan';
+
+            return;
+        }
+
+        $this->feedback = 'Pembayaran belum terdeteksi. Jika Anda baru saja melakukan pembayaran, tunggu beberapa saat lalu cek kembali';
     }
 
     public function uploadProof(PaymentGateway $gateway): void
@@ -62,17 +70,9 @@ class PaymentPage extends Component
     public function render()
     {
         $this->order->loadMissing(['items.product.media', 'payment.media', 'shipment']);
-        $payment = $this->order->payment;
-
-        $isMockDriver = config('services.payment.driver', 'mock') === 'mock';
-        $canSimulate = $isMockDriver
-            && $this->order->status === OrderStatus::PendingPayment
-            && $payment?->status === PaymentStatus::Pending;
 
         return view('livewire.payment-page', [
-            'payment' => $payment,
-            'isMockDriver' => $isMockDriver,
-            'canSimulate' => $canSimulate,
+            'payment' => $this->order->payment,
         ]);
     }
 }

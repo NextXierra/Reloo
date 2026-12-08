@@ -4,9 +4,20 @@
     $formattedTxDate = $dt->format('d') . ' ' . ($idMonths[(int) $dt->format('n')] ?? $dt->format('M')) . ' ' . $dt->format('Y, H:i:s') . ' WIB';
     $addr = is_array($order->shipping_address) ? $order->shipping_address : json_decode((string) $order->shipping_address, true);
     $history = array_reverse($order->shipment?->mock_tracking_history ?? []);
+    $shipmentStatus = $order->shipment?->status ?? \App\Enums\ShippingStatus::Pending;
+    $currentStep = $shipmentStatus->stepIndex();
+    $isActiveOrder = ! in_array($order->status, [\App\Enums\OrderStatus::Completed, \App\Enums\OrderStatus::Cancelled], true);
+    $defaultExpanded = in_array($order->status, [\App\Enums\OrderStatus::Processing, \App\Enums\OrderStatus::Shipped, \App\Enums\OrderStatus::Completed], true);
+    $shippingStages = [
+        ['index' => 1, 'label' => 'Dikemas'],
+        ['index' => 2, 'label' => 'Dijemput'],
+        ['index' => 3, 'label' => 'Dikirim'],
+        ['index' => 4, 'label' => 'Diantar'],
+        ['index' => 5, 'label' => 'Sampai'],
+    ];
 @endphp
 
-<div class="max-w-[896px] mx-auto px-4 sm:px-8 pt-10 pb-24 space-y-6">
+<div @if($isActiveOrder) wire:poll.10s @endif class="max-w-[896px] mx-auto px-4 sm:px-8 pt-10 pb-24 space-y-6">
 
     <!-- Header -->
     <div class="pb-4 border-b border-[#E6E0D6] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -56,7 +67,7 @@
     <div class="space-y-6">
 
         <!-- Card 1: Status & Delivery -->
-        <div x-data="{ showTracking: false, copied: false }" class="u-card-warm p-6 space-y-4">
+        <div x-data="{ showTracking: {{ $defaultExpanded ? 'true' : 'false' }}, copied: false }" class="u-card-warm p-6 space-y-4">
             <div class="pb-4 border-b border-[#E6E0D6] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="space-y-1">
                     <span class="text-[12px] leading-[16px] text-[#7B7266] block">Status transaksi</span>
@@ -68,6 +79,23 @@
                 </div>
             </div>
 
+            @if($order->status !== \App\Enums\OrderStatus::Cancelled && $order->status !== \App\Enums\OrderStatus::PendingPayment)
+                <div class="grid grid-cols-5 gap-2 py-1">
+                    @foreach($shippingStages as $stage)
+                        @php
+                            $reached = $currentStep >= $stage['index'];
+                            $isCurrent = $currentStep === $stage['index'];
+                        @endphp
+                        <div class="space-y-1.5">
+                            <div class="h-1.5 rounded-full {{ $reached ? ($isCurrent ? 'bg-[#5B21E6]' : 'bg-[#15803D]') : 'bg-[#E6E0D6]' }}"></div>
+                            <span class="block text-[11px] leading-[14px] {{ $reached ? 'font-medium text-[#1F1B16]' : 'text-[#7B7266]' }}">
+                                {{ $stage['label'] }}
+                            </span>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+
             <!-- Shipment Box -->
             <div class="bg-[#EFE9DF] border border-[#E6E0D6] rounded-[12px] p-4 space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -76,6 +104,11 @@
                         <span class="text-[14px] leading-[20px] font-medium text-[#1F1B16]">
                             {{ $order->shipment ? strtoupper($order->shipment->courier_code) . ' · ' . $order->shipment->courier_service : '-' }}
                         </span>
+                        @if($order->shipment)
+                            <span class="text-[12px] leading-[16px] text-[#5E554A] block">
+                                {{ $order->shipment->status->getLabel() }}
+                            </span>
+                        @endif
                     </div>
 
                     <div class="sm:text-right space-y-1">
@@ -104,15 +137,28 @@
                                 </button>
                             </div>
                         @else
-                            <span class="font-mono text-[12px] leading-[16px] text-[#7B7266]">Menunggu input resi kurator</span>
+                            <div class="flex flex-wrap items-center gap-2 sm:justify-end">
+                                <span class="font-mono text-[12px] leading-[16px] text-[#7B7266]">Menunggu nomor resi kurir</span>
+                                @if($history !== [])
+                                    <button
+                                        type="button"
+                                        x-on:click="showTracking = !showTracking"
+                                        class="u-btn u-btn-warm-secondary h-8 px-3 rounded-[6px] text-[12px] bg-[#FDFBF7]"
+                                    >
+                                        Riwayat proses
+                                    </button>
+                                @endif
+                            </div>
                         @endif
                     </div>
                 </div>
 
-                @if($order->shipment && $order->shipment->tracking_number)
+                @if($history !== [] || ($order->shipment && $order->shipment->tracking_number))
                     <div x-show="showTracking" x-cloak class="pt-3 border-t border-[#E6E0D6] space-y-2">
                         <div class="flex justify-between items-center font-mono text-[11px] leading-[16px] text-[#7B7266]">
-                            <span>Pelacakan pengiriman ({{ $order->shipment->tracking_number }})</span>
+                            <span>
+                                Pelacakan pengiriman{{ $order->shipment?->tracking_number ? ' (' . $order->shipment->tracking_number . ')' : '' }}
+                            </span>
                             <button type="button" x-on:click="showTracking = false" class="hover:text-[#1F1B16] cursor-pointer">
                                 Tutup
                             </button>
@@ -132,7 +178,7 @@
                                 @endforeach
                             </div>
                         @else
-                            <p class="text-[12px] text-[#7B7266]">Resi valid, namun paket belum memiliki checkpoint pergerakan terbaru di kurir.</p>
+                            <p class="text-[12px] text-[#7B7266]">Resi valid, paket sedang menunggu pemindaian pertama dari pihak kurir</p>
                         @endif
                     </div>
                 @endif
@@ -199,6 +245,17 @@
             </div>
 
             <div class="pt-4 border-t border-[#E6E0D6] space-y-2 text-[13px] leading-[20px]">
+                @if($order->payment)
+                    <div class="flex justify-between gap-2 text-[#5E554A]">
+                        <span>Metode pembayaran</span>
+                        <span class="font-medium text-[#1F1B16]">
+                            {{ $order->payment->methodLabel() }}
+                            @if($order->payment->formattedVaNumber())
+                                &middot; <span class="font-mono">{{ $order->payment->formattedVaNumber() }}</span>
+                            @endif
+                        </span>
+                    </div>
+                @endif
                 <div class="flex justify-between gap-2 text-[#5E554A]">
                     <span>Subtotal produk</span>
                     <span class="font-mono font-medium text-[#1F1B16] tabular-nums">

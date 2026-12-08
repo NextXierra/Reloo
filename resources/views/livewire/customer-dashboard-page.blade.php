@@ -30,7 +30,7 @@
                     <span class="h-1.5 w-1.5 rounded-full bg-[#5B21E6]"></span>
                     <span>Akses Admin Studio</span>
                 </span>
-                <p class="text-[14px] font-medium text-[#EDEDED]">Kelola produk, verifikasi pembayaran, resi mock, dan statistik omset</p>
+                <p class="text-[14px] font-medium text-[#EDEDED]">Kelola produk, verifikasi pembayaran, pengiriman, dan statistik omset</p>
             </div>
 
             <a href="{{ url('/admin') }}" class="u-btn u-btn-accent min-h-[44px] px-4 shrink-0">

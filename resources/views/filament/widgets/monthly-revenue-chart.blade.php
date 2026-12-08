@@ -1,5 +1,5 @@
 <x-filament-widgets::widget>
-    <section class="reloo-graphite-card" style="padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;height:100%;">
+    <section class="reloo-graphite-card" style="padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;height:100%;box-sizing:border-box;">
         <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;">
             <div>
                 <h2 style="margin:0;font-size:15px;line-height:20px;font-weight:500;color:#171717;">Omset bulanan</h2>
@@ -18,7 +18,7 @@
             </div>
         </div>
 
-        <div style="padding-top:24px;">
+        <div style="position:relative;padding-top:32px;">
             <div style="display:grid;grid-template-columns:52px 1fr;gap:16px;align-items:stretch;">
                 <div class="reloo-mono" style="display:flex;flex-direction:column;justify-content:space-between;height:184px;text-align:right;font-size:11px;line-height:14px;color:#737373;">
                     @foreach($yTicks as $tick)
@@ -39,16 +39,21 @@
                                 $barPct = $slot['total'] > 0 ? max(6, $slot['pct']) : 3;
                             @endphp
                             <div style="height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;">
-                                <div style="width:100%;max-width:44px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;">
-                                    @if($slot['is_current'])
-                                        <span class="reloo-mono" style="margin-bottom:8px;padding:2px 8px;border-radius:6px;background-color:#171717;color:#FFFFFF;font-size:11px;line-height:16px;font-weight:500;white-space:nowrap;">
-                                            {{ $slot['formatted_short'] }}
-                                        </span>
-                                    @endif
+                                <div style="width:100%;max-width:44px;height:100%;display:flex;align-items:flex-end;justify-content:center;">
                                     <div
-                                        style="width:100%;border-radius:6px 6px 0 0;height:{{ $barPct }}%;background-color:{{ $slot['is_current'] ? '#5B21E6' : '#E4E4E7' }};"
+                                        class="{{ $slot['is_current'] ? '' : 'reloo-chart-bar-muted' }}"
+                                        style="position:relative;width:100%;border-radius:6px 6px 0 0;height:{{ $barPct }}%;{{ $slot['is_current'] ? 'background-color:#5B21E6;' : '' }}"
                                         title="{{ $slot['full_label'] }}: Rp {{ number_format($slot['total'], 0, ',', '.') }}"
-                                    ></div>
+                                    >
+                                        @if($slot['is_current'])
+                                            <span
+                                                class="reloo-mono"
+                                                style="position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);padding:2px 8px;border-radius:6px;background-color:#171717;color:#FFFFFF;font-size:11px;line-height:16px;font-weight:500;white-space:nowrap;pointer-events:none;z-index:20;"
+                                            >
+                                                {{ $slot['formatted_short'] }}
+                                            </span>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
                         @endforeach
