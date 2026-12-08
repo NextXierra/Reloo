@@ -1,0 +1,433 @@
+{
+    "meta": {
+        "source": "https://www.olx.co.id",
+        "scraped_at": "2026-12-08T04:28:56.013Z",
+        "total_items": 20,
+        "notes": "Real product listings scraped from OLX Indonesia across Reloo's 5 marketplace categories."
+    },
+    "categories": [
+        {
+            "name": "Sepatu",
+            "slug": "sepatu",
+            "description": "Sneakers, boots, dan sepatu formal baru & preloved pilihan.",
+            "image_path": "https://apollo.olx.co.id:443/v1/files/6a7a9ff87cdd0-ID/image;s=505x322"
+        },
+        {
+            "name": "Tas",
+            "slug": "tas",
+            "description": "Tas selempang, tas kulit, dompet, dan tas harian preloved pilihan.",
+            "image_path": "https://apollo.olx.co.id:443/v1/files/6b1780129a28a-ID/image;s=505x673"
+        },
+        {
+            "name": "Jam Tangan",
+            "slug": "jam-tangan",
+            "description": "Jam tangan analog, digital, outdoor, dan smartband koleksi terbaik.",
+            "image_path": "https://apollo.olx.co.id:443/v1/files/6b1786e199daa-ID/image;s=505x673"
+        },
+        {
+            "name": "Elektronik",
+            "slug": "elektronik",
+            "description": "Headphone, audio, dan perangkat elektronik fungsional siap pakai.",
+            "image_path": "https://apollo.olx.co.id:443/v1/files/681d9b8fe828f-ID/image;s=505x505"
+        },
+        {
+            "name": "Pakaian",
+            "slug": "pakaian",
+            "description": "Jaket denim, kemeja, dan pakaian preloved pilihan.",
+            "image_path": "https://apollo.olx.co.id:443/v1/files/6ae0d83ca57b6-ID/image;s=505x512"
+        }
+    ],
+    "products": [
+        {
+            "olx_id": "947391598",
+            "category_slug": "sepatu",
+            "name": "Dijual sepatu Skechers SLIP-INS ON THE GO FLEX WOMEN'S Sneakers Shoes",
+            "slug": "dijual-sepatu-skechers-slip-ins-on-the-go-flex-womens-sneakers-shoes-947391598",
+            "sku": "OLX-947391598",
+            "condition": "new",
+            "price": 300000,
+            "original_price": null,
+            "weight_grams": 1000,
+            "stock": 2,
+            "description": "Skechers SLIP-INS ON THE GO FLEX WOMEN'S Sneakers Shoes - Blush Pink\nukuran 8 US | 38 EUR | 25 cm\nColorway : Blush Pink\nGender : Women\n\nORIGINAL, BARU, jual rugi karena salah beli ukuran di online tidak bisa retur\n\nLokasi penjual (OLX): Pabean Cantikan, Surabaya Kota, Jawa Timur",
+            "location": "Pabean Cantikan, Surabaya Kota, Jawa Timur",
+            "source_url": "https://www.olx.co.id/item/iid-947391598",
+            "images": [
+                "https://apollo.olx.co.id:443/v1/files/6a7a9ff87cdd0-ID/image;s=505x322",
+                "https://apollo.olx.co.id:443/v1/files/6a7a9ffd98a10-ID/image;s=505x323",
+                "https://apollo.olx.co.id:443/v1/files/6a7aa0044944b-ID/image;s=505x621"
+            ]
+        },
+        {
+            "olx_id": "948576167",
+            "category_slug": "sepatu",
+            "name": "Sepatu Sneaker Airwalk Galaxy",
+            "slug": "sepatu-sneaker-airwalk-galaxy-948576167",
+            "sku": "OLX-948576167",
+            "condition": "new",
+            "price": 650000,
+            "original_price": null,
+            "weight_grams": 1100,
+            "stock": 2,
+            "description": "Dijual rugi Sneaker Airwalk Galaxy, kondisi masih baru ada dus dan segel masih ada. Belum pernah dipakai ukuran EUR 42. Dijual karena ganti unit. Cocok untuk pemakaian sehari-hari.\n\nLokasi penjual (OLX): Magersari, Mojokerto Kota, Jawa Timur",
+            "location": "Magersari, Mojokerto Kota, Jawa Timur",
+            "source_url": "https://www.olx.co.id/item/iid-948576167",
+            "images": [
+                "https://apollo.olx.co.id:443/v1/files/6ac1cd40cad5a-ID/image;s=505x378",
+                "https://apollo.olx.co.id:443/v1/files/6ac1cd4112bbd-ID/image;s=505x673",
+                "https://apollo.olx.co.id:443/v1/files/6ac1cd4288780-ID/image;s=505x378"
+            ]
+        },
+        {
+            "olx_id": "945050671",
+            "category_slug": "sepatu",
+            "name": "Sneakers airwalk delta size 42",
+            "slug": "sneakers-airwalk-delta-size-42-945050671",
+            "sku": "OLX-945050671",
+            "condition": "like_new",
+            "price": 250000,
+            "original_price": 350000,
+            "weight_grams": 1050,
+            "stock": 1,
+            "description": "sneakers airwalk delta warna hitam original\nsize:\nUS 9\nUK 8\nEuro 42\nkondisi second baru 2x pakai\nmasih mulus\n\nLokasi penjual (OLX): Pasar Minggu, Jakarta Selatan, Jakarta D.K.I.",
+            "location": "Pasar Minggu, Jakarta Selatan, Jakarta D.K.I.",
+            "source_url": "https://www.olx.co.id/item/iid-945050671",
+            "images": [
+                "https://apollo.olx.co.id:443/v1/files/69f9744c4e4a5-ID/image;s=505x673",
+                "https://apollo.olx.co.id:443/v1/files/69f9744d6a4c4-ID/image;s=505x673",
+                "https://apollo.olx.co.id:443/v1/files/69f9744e20701-ID/image;s=505x673"
+            ]
+        },
+        {
+            "olx_id": "946672314",
+            "category_slug": "sepatu",
+            "name": "Sepatu Sneaker Casual FRED PERRY Hitam",
+            "slug": "sepatu-sneaker-casual-fred-perry-hitam-946672314",
+            "sku": "OLX-946672314",
+            "condition": "good",
+            "price": 485000,
+            "original_price": 650000,
+            "weight_grams": 1150,
+            "stock": 1,
+            "description": "Sepatu Sneaker Casual FRED PERRY\nSize 42\nWarna Hitam\nMade in Vietnam\nInsole bawaan Fred Perry\nOutsole bawaan Fred Perry\nTapak masih tebal\nNo Box (Nanti akan dikasih box pengganti)\n\nLokasi penjual (OLX): Jakarta Selatan, Jakarta D.K.I.",
+            "location": "Jakarta Selatan, Jakarta D.K.I.",
+            "source_url": "https://www.olx.co.id/item/iid-946672314",
+            "images": [
+                "https://apollo.olx.co.id:443/v1/files/6a51e40521e5e-ID/image;s=505x505",
+                "https://apollo.olx.co.id:443/v1/files/6a51e405742f8-ID/image;s=505x505",
+                "https://apollo.olx.co.id:443/v1/files/6a51e40647046-ID/image;s=505x505"
+            ]
+        },
+        {
+            "olx_id": "949908546",
+            "category_slug": "tas",
+            "name": "Dompet Kulit Asli Levi's & Topi Wrangler Explore (ORI)",
+            "slug": "dompet-kulit-asli-levis-topi-wrangler-explore-ori-949908546",
+            "sku": "OLX-949908546",
+            "condition": "good",
+            "price": 175000,
+            "original_price": 250000,
+            "weight_grams": 700,
+            "stock": 2,
+            "description": "Permisi OLX...\nDijual untuk barangnya ada Dompet Kulit Asli Levi's & Topi Wrangler Explore (ORI). Kondisi masih lumayan baik dan terawat, Bahan jaminan kualitasnya. Tinggal butuh perawatan lagi selanjutnya, Barang sisa pemakaian pribadi Aman dan Terjamin.\nSilahkan jika ada yg minat serius untuk barangnya bisa langsung cek dan ketemuan dilokasi. Bisa kirim keluar kota via kurir paket. Kontak cepat lewat Whatsapp saja. Terima kasih.\n\nLokasi penjual (OLX): Sumur Bandung, Bandung Kota, Jawa Barat",
+            "location": "Sumur Bandung, Bandung Kota, Jawa Barat",
+            "source_url": "https://www.olx.co.id/item/iid-949908546",
+            "images": [
+                "https://apollo.olx.co.id:443/v1/files/6b1780129a28a-ID/image;s=505x673",
+                "https://apollo.olx.co.id:443/v1/files/6b17801436ffd-ID/image;s=505x673",
+                "https://apollo.olx.co.id:443/v1/files/6b1780179c990-ID/image;s=505x673"
+            ]
+        },
+        {
+            "olx_id": "949905003",
+            "category_slug": "tas",
+            "name": "Tas selempang kulit",
+            "slug": "tas-selempang-kulit-949905003",
+            "sku": "OLX-949905003",
+            "condition": "good",
+            "price": 250000,
+            "original_price": 350000,
+            "weight_grams": 800,
+            "stock": 2,
+            "description": "Dripada ga kepake,jual aja tad selempang kulit.minat?jelasnya cek langsung le tkp.nego ditempat.trims\n\nLokasi penjual (OLX): Denpasar Barat, Denpasar Kota, Bali",
+            "location": "Denpasar Barat, Denpasar Kota, Bali",
+            "source_url": "https://www.olx.co.id/item/iid-949905003",
+            "images": [
+                "https://apollo.olx.co.id:443/v1/files/6b175ece5fff5-ID/image;s=505x897",
+                "https://apollo.olx.co.id:443/v1/files/6b175ecf09415-ID/image;s=505x897",
+                "https://apollo.olx.co.id:443/v1/files/6b175ecf4394f-ID/image;s=505x284"
+            ]
+        },
+        {
+            "olx_id": "948593971",
+            "category_slug": "tas",
+            "name": "Tas Kulit Import",
+            "slug": "tas-kulit-import-948593971",
+            "sku": "OLX-948593971",
+            "condition": "like_new",
+            "price": 70000,
+            "original_price": 100000,
+            "weight_grams": 900,
+            "stock": 1,
+            "description": "Kondisi masih bagus, kulit asli, alus, tidak ada lecet / kelupas, bisa muat noteboook, 2 ruang, cek langsung aja Gan\n\nLokasi penjual (OLX): Cipondoh, Tangerang Kota, Banten",
+            "location": "Cipondoh, Tangerang Kota, Banten",
+            "source_url": "https://www.olx.co.id/item/iid-948593971",
+            "images": [
+                "https://apollo.olx.co.id:443/v1/files/6ac32448aae14-ID/image;s=505x898",
+                "https://apollo.olx.co.id:443/v1/files/6ac3244da828b-ID/image;s=505x898",
+                "https://apollo.olx.co.id:443/v1/files/6ac32452915cd-ID/image;s=505x898"
+            ]
+        },
+        {
+            "olx_id": "947227495",
+            "category_slug": "tas",
+            "name": "Tas Golf Callaway Kulit",
+            "slug": "tas-golf-callaway-kulit-947227495",
+            "sku": "OLX-947227495",
+            "condition": "good",
+            "price": 1000000,
+            "original_price": 1350000,
+            "weight_grams": 1100,
+            "stock": 1,
+            "description": "Jual cepat Tas golf Callaway,\n\nCOD Gading Serpong saja\n\nLokasi penjual (OLX): Gading Serpong, Tangerang Kota, Banten",
+            "location": "Gading Serpong, Tangerang Kota, Banten",
+            "source_url": "https://www.olx.co.id/item/iid-947227495",
+            "images": [
+                "https://apollo.olx.co.id:443/v1/files/6a718c2937d9f-ID/image;s=505x673",
+                "https://apollo.olx.co.id:443/v1/files/6a718c29a4fa8-ID/image;s=505x673",
+                "https://apollo.olx.co.id:443/v1/files/6a718c2ace45c-ID/image;s=505x673"
+            ]
+        },
+        {
+            "olx_id": "949909383",
+            "category_slug": "jam-tangan",
+            "name": "Xiaomi Smart Band 10 / Mi Band 10",
+            "slug": "xiaomi-smart-band-10-mi-band-10-949909383",
+            "sku": "OLX-949909383",
+            "condition": "fair",
+            "price": 435000,
+            "original_price": 600000,
+            "weight_grams": 300,
+            "stock": 2,
+            "description": "Kelengkapan fullset, lecet pemakaian, baterai awet 1 minggu, lokasi di Sudirman Jaksel / Jatibening Bekasi.\n\nLokasi penjual (OLX): Setia Budi, Jakarta Selatan, Jakarta D.K.I.",
+            "location": "Setia Budi, Jakarta Selatan, Jakarta D.K.I.",
+            "source_url": "https://www.olx.co.id/item/iid-949909383",
+            "images": [
+                "https://apollo.olx.co.id:443/v1/files/6b1786e199daa-ID/image;s=505x673",
+                "https://apollo.olx.co.id:443/v1/files/6b1786e10404f-ID/image;s=505x673"
+            ]
+        },
+        {
+            "olx_id": "949909292",
+            "category_slug": "jam-tangan",
+            "name": "Jam tangan digital jadul, igear wacth MOD version",
+            "slug": "jam-tangan-digital-jadul-igear-wacth-mod-version-949909292",
+            "sku": "OLX-949909292",
+            "condition": "fair",
+            "price": 275000,
+            "original_price": 350000,
+            "weight_grams": 350,
+            "stock": 2,
+            "description": "igear Wacth MOD version\nSudah modifikasi menjadi MOD version,\nVersi asli ada di foto terakhir.\nFungsi normal, kaca bening minim goresan,layar jernih baterai baru panasonic.\nFitur : jam,tanggal bulan tahun,dual time,alrm ada 2,stop wacth,dan peghitung waktu mundur\nMinus lampu mati\nDan minus pemakaian(cat body terkikis karna usia)\nNego sadis skip\n\nLokasi penjual (OLX): Sidoarjo, Sidoarjo  Kab., Jawa Timur",
+            "location": "Sidoarjo, Sidoarjo  Kab., Jawa Timur",
+            "source_url": "https://www.olx.co.id/item/iid-949909292",
+            "images": [
+                "https://apollo.olx.co.id:443/v1/files/6b178417e2617-ID/image;s=505x673",
+                "https://apollo.olx.co.id:443/v1/files/6b17841801346-ID/image;s=505x673",
+                "https://apollo.olx.co.id:443/v1/files/6b1784184bbf8-ID/image;s=505x673"
+            ]
+        },
+        {
+            "olx_id": "940865892",
+            "category_slug": "jam-tangan",
+            "name": "Jam Tangan Cowok",
+            "slug": "jam-tangan-cowok-940865892",
+            "sku": "OLX-940865892",
+            "condition": "new",
+            "price": 300000,
+            "original_price": null,
+            "weight_grams": 400,
+            "stock": 1,
+            "description": "Merk Abelin\nMacho\nDapat hadiah\nBelum pernah dipakai\nNego ok\n\nLokasi penjual (OLX): Sidoarjo, Sidoarjo  Kab., Jawa Timur",
+            "location": "Sidoarjo, Sidoarjo  Kab., Jawa Timur",
+            "source_url": "https://www.olx.co.id/item/iid-940865892",
+            "images": [
+                "https://apollo.olx.co.id:443/v1/files/691e63f51a64f-ID/image;s=505x826"
+            ]
+        },
+        {
+            "olx_id": "946374923",
+            "category_slug": "jam-tangan",
+            "name": "Jam Tangan Arei horizon D outdoor",
+            "slug": "jam-tangan-arei-horizon-d-outdoor-946374923",
+            "sku": "OLX-946374923",
+            "condition": "new",
+            "price": 350000,
+            "original_price": null,
+            "weight_grams": 400,
+            "stock": 1,
+            "description": "Masih baru belum dipakai sama sekali\n\nLokasi penjual (OLX): Cibiru, Bandung Kota, Jawa Barat",
+            "location": "Cibiru, Bandung Kota, Jawa Barat",
+            "source_url": "https://www.olx.co.id/item/iid-946374923",
+            "images": [
+                "https://apollo.olx.co.id:443/v1/files/6a40d9d590a96-ID/image;s=505x680",
+                "https://apollo.olx.co.id:443/v1/files/6a40d9d6cac18-ID/image;s=505x673",
+                "https://apollo.olx.co.id:443/v1/files/6a40d9d6b4f7d-ID/image;s=505x673"
+            ]
+        },
+        {
+            "olx_id": "934211409",
+            "category_slug": "elektronik",
+            "name": "Eggel Live Hybrid ANC ENC BT Headphone Studio Dual Connection",
+            "slug": "eggel-live-hybrid-anc-enc-bt-headphone-studio-dual-connection-934211409",
+            "sku": "OLX-934211409",
+            "condition": "new",
+            "price": 395000,
+            "original_price": null,
+            "weight_grams": 700,
+            "stock": 2,
+            "description": "Budayakan membaca iklan sampai akhir!!\n\n- BALIKPAPAN ONLY!\n- harga NETT/PAS/NO NEGO!\n- selama iklan ini tayang/masih terlihat = ready, tdk ush bertanya lagi(update 1x24jam)\n- jam buka - tutup : 12.00 - 22.00\n- jam istirahat tutup 18.00 - 18.30\n- buka hari senin s/d minggu\n- tanggal merah tetap buka\n- tidak terima tilp/sms\n- tidak terima cod, langsung datang ke home store.\n\n- pengantaran/kirim via goshop/gosend\n- gojek ready sesuai jam buka tutup toko\n- gojek diorder oleh pembeli, bukan penjual\n- harus punya aplikasi gojek\n- pembayaran cash langsung datang atau via goshop.\n- pembayaran transfer\n\nLokasi penjual (OLX): Balikpapan Selatan, Balikpapan Kota, Kalimantan Timur",
+            "location": "Balikpapan Selatan, Balikpapan Kota, Kalimantan Timur",
+            "source_url": "https://www.olx.co.id/item/iid-934211409",
+            "images": [
+                "https://apollo.olx.co.id:443/v1/files/681d9b8fe828f-ID/image;s=505x505",
+                "https://apollo.olx.co.id:443/v1/files/681d9bc8b4c81-ID/image;s=505x505",
+                "https://apollo.olx.co.id:443/v1/files/681d9bc861844-ID/image;s=505x505"
+            ]
+        },
+        {
+            "olx_id": "947956701",
+            "category_slug": "elektronik",
+            "name": "KiiP Wireless TH60 Headphone Bluetooth Putih",
+            "slug": "kiip-wireless-th60-headphone-bluetooth-putih-947956701",
+            "sku": "OLX-947956701",
+            "condition": "new",
+            "price": 300000,
+            "original_price": null,
+            "weight_grams": 650,
+            "stock": 2,
+            "description": "KiiP Wireless TH60 Headphone Bluetooth Putih Baru Dalam Box belum pernah di pakai\n\nLokasi penjual (OLX): Lima Puluh, Pekanbaru Kota, Riau",
+            "location": "Lima Puluh, Pekanbaru Kota, Riau",
+            "source_url": "https://www.olx.co.id/item/iid-947956701",
+            "images": [
+                "https://apollo.olx.co.id:443/v1/files/6a9bb3559efb6-ID/image;s=505x673",
+                "https://apollo.olx.co.id:443/v1/files/6a9bb35534509-ID/image;s=505x673"
+            ]
+        },
+        {
+            "olx_id": "903623399",
+            "category_slug": "elektronik",
+            "name": "RHA Headphone earphone",
+            "slug": "rha-headphone-earphone-903623399",
+            "sku": "OLX-903623399",
+            "condition": "like_new",
+            "price": 5000000,
+            "original_price": 6750000,
+            "weight_grams": 500,
+            "stock": 1,
+            "description": "RHA CL 1 In-Ear Headphone With Dynamic & Ceramic Transducers\nBuat yang ingin sensasi dari hi resolution audio dengan harga ramah dikantong, kondisi mulus ya kak... berfungsi normal, kondisi masih seperti baru. barang flagship. Ukuran plug 2.5 ya, harga 5jt\n\nLokasi penjual (OLX): Sedati, Sidoarjo  Kab., Jawa Timur",
+            "location": "Sedati, Sidoarjo  Kab., Jawa Timur",
+            "source_url": "https://www.olx.co.id/item/iid-903623399",
+            "images": [
+                "https://apollo.olx.co.id:443/v1/files/mkijmi6kqejg1-ID/image;s=505x673"
+            ]
+        },
+        {
+            "olx_id": "916519420",
+            "category_slug": "elektronik",
+            "name": "Headphone AKG Y500 by Harman blue Original",
+            "slug": "headphone-akg-y500-by-harman-blue-original-916519420",
+            "sku": "OLX-916519420",
+            "condition": "fair",
+            "price": 300000,
+            "original_price": 400000,
+            "weight_grams": 600,
+            "stock": 1,
+            "description": "Kondisi 95% pemakaian, fullset\nBusa ada terkelupas sesuai foto karena dimainin anak, fungsi normal\nTerima tukar tambah\n\nLokasi penjual (OLX): Daan Mogot, Jakarta Barat, Jakarta D.K.I.",
+            "location": "Daan Mogot, Jakarta Barat, Jakarta D.K.I.",
+            "source_url": "https://www.olx.co.id/item/iid-916519420",
+            "images": [
+                "https://apollo.olx.co.id:443/v1/files/65cd7ec2c10fe-ID/image;s=505x898",
+                "https://apollo.olx.co.id:443/v1/files/65cd7ec288e6e-ID/image;s=505x898",
+                "https://apollo.olx.co.id:443/v1/files/65cd7ec322b4c-ID/image;s=505x898"
+            ]
+        },
+        {
+            "olx_id": "949075917",
+            "category_slug": "pakaian",
+            "name": "Jaket/bluss/ kemeja denim hnm",
+            "slug": "jaket-bluss-kemeja-denim-hnm-949075917",
+            "sku": "OLX-949075917",
+            "condition": "like_new",
+            "price": 250000,
+            "original_price": 350000,
+            "weight_grams": 600,
+            "stock": 2,
+            "description": "Mulus no minus bahan tebal Merk hnm uk xs\n\nLokasi penjual (OLX): Bandung Kota, Jawa Barat",
+            "location": "Bandung Kota, Jawa Barat",
+            "source_url": "https://www.olx.co.id/item/iid-949075917",
+            "images": [
+                "https://apollo.olx.co.id:443/v1/files/6ae0d83ca57b6-ID/image;s=505x512",
+                "https://apollo.olx.co.id:443/v1/files/6ae0d83d651e8-ID/image;s=505x538"
+            ]
+        },
+        {
+            "olx_id": "854594236",
+            "category_slug": "pakaian",
+            "name": "Jaket jeans denim The Bery",
+            "slug": "jaket-jeans-denim-the-bery-854594236",
+            "sku": "OLX-854594236",
+            "condition": "new",
+            "price": 100000,
+            "original_price": null,
+            "weight_grams": 750,
+            "stock": 2,
+            "description": "Jual Krn gak jadi pake karena kegedean.barang kali aja ada yg minat jaket jeans nya size L warna biru biothink.kondisi masih seperti baru karena belum di pakai, cuma label aja udah di copot\nbahan tebal,cocok bwt mudik lebaran nanti. Mahar100 ribu nett,no nego udah murah bos .\nYg mau nego harap tdk usah chat!!(Baca deskripsi sebelum membeli)\n\nSilahkan cek harga di online berapa.Minat bisa ambil ke rumah\n\nNB : Harga nett/Pas,bwt yg mau nego jgn chat makasi\n\nLokasi penjual (OLX): Bekasi Selatan, Bekasi Kota, Jawa Barat",
+            "location": "Bekasi Selatan, Bekasi Kota, Jawa Barat",
+            "source_url": "https://www.olx.co.id/item/iid-854594236",
+            "images": [
+                "https://apollo.olx.co.id:443/v1/files/zevhbofhji3u2-ID/image;s=505x898"
+            ]
+        },
+        {
+            "olx_id": "883676098",
+            "category_slug": "pakaian",
+            "name": "Jaket Jeans Denim Model Jahitan Hoodie untuk Fashion Pria 2XL",
+            "slug": "jaket-jeans-denim-model-jahitan-hoodie-untuk-fashion-pria-2xl-883676098",
+            "sku": "OLX-883676098",
+            "condition": "good",
+            "price": 325000,
+            "original_price": 450000,
+            "weight_grams": 850,
+            "stock": 2,
+            "description": "Lokasi Depok Pekapuran\n\nSELAMA IKLAN TAYANG BERARTI MASIH ADA\n\nTidak terima COD... PCB dirumah ya kak\n\nKomposisi kain: 51,3% katun + 48,7% serat poliester\n\n> ukuran 2XL:\n- Lebar bahu: 68.5 cm\n- Lingkar Dada : 128 cm\n- Panjang: 70 cm\n- Panjang Lengan: 49.5 cm\n\n#jaket #denimjacket #jaketjeans #jacketpria #jaketpriabirupudar #biowash #jaketjeanspria #jaketpria #cokelat #jaketmurah #jaketpremium #jacket #jackets #jaketdenim #jakethoodie\n\nLokasi penjual (OLX): Tapos, Depok Kota, Jawa Barat",
+            "location": "Tapos, Depok Kota, Jawa Barat",
+            "source_url": "https://www.olx.co.id/item/iid-883676098",
+            "images": [
+                "https://apollo.olx.co.id:443/v1/files/ogz0jky7jh362-ID/image;s=505x505",
+                "https://apollo.olx.co.id:443/v1/files/pw2q0e33flo92-ID/image;s=505x505",
+                "https://apollo.olx.co.id:443/v1/files/30qzo5zqphpu1-ID/image;s=505x505"
+            ]
+        },
+        {
+            "olx_id": "932517763",
+            "category_slug": "pakaian",
+            "name": "90's style Cony Cuny Wash Denim studded jacket Size XL",
+            "slug": "90s-style-cony-cuny-wash-denim-studded-jacket-size-xl-932517763",
+            "sku": "OLX-932517763",
+            "condition": "good",
+            "price": 150000,
+            "original_price": 200000,
+            "weight_grams": 800,
+            "stock": 1,
+            "description": "90's style Cony Cuny Wash Denim studded jacket Size XL western denim jacket\n\nLokasi penjual (OLX): Bojonggede, Bogor Kab., Jawa Barat",
+            "location": "Bojonggede, Bogor Kab., Jawa Barat",
+            "source_url": "https://www.olx.co.id/item/iid-932517763",
+            "images": [
+                "https://apollo.olx.co.id:443/v1/files/67d58fb9a1b52-ID/image;s=505x670",
+                "https://apollo.olx.co.id:443/v1/files/67d58fbac9460-ID/image;s=505x670",
+                "https://apollo.olx.co.id:443/v1/files/67d58fbbb02b8-ID/image;s=505x670"
+            ]
+        }
+    ]
+}

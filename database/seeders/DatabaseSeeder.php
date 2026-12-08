@@ -15,6 +15,7 @@ use App\Models\Product;
 use App\Models\User;
 use App\Models\UserAddress;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
 
@@ -90,463 +91,53 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 4. Categories (5)
-        $categoriesData = [
-            [
-                'name' => 'Sepatu',
-                'slug' => 'sepatu',
-                'description' => 'Sneakers, boots, dan sepatu formal baru & preloved.',
-                'fallback_image_url' => 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80',
-            ],
-            [
-                'name' => 'Tas',
-                'slug' => 'tas',
-                'description' => 'Backpack, tote bag, sling bag, dan tas kulit branded bergaransi original.',
-                'fallback_image_url' => 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80',
-            ],
-            [
-                'name' => 'Jam Tangan',
-                'slug' => 'jam-tangan',
-                'description' => 'Jam tangan mewah, analog klasik, dan smartwatch koleksi terbaik.',
-                'fallback_image_url' => 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=600&q=80',
-            ],
-            [
-                'name' => 'Elektronik',
-                'slug' => 'elektronik',
-                'description' => 'Gadget, audio, kamera retro, dan perangkat elektronik fungsional teruji.',
-                'fallback_image_url' => 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
-            ],
-            [
-                'name' => 'Pakaian',
-                'slug' => 'pakaian',
-                'description' => 'Jaket kulit, denim vintage, hoodie, dan pakaian preloved pilihan.',
-                'fallback_image_url' => 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=600&q=80',
-            ],
-        ];
+        // 4. Categories & Products from Scraped OLX Dataset
+        $payload = json_decode(File::get(database_path('data/olx_products.json')), true, 512, JSON_THROW_ON_ERROR);
 
         $categories = [];
-        foreach ($categoriesData as $catData) {
-            $categories[$catData['slug']] = Category::firstOrCreate(
-                ['slug' => $catData['slug']],
-                $catData
+        foreach ($payload['categories'] ?? [] as $categoryData) {
+            $categories[$categoryData['slug']] = Category::updateOrCreate(
+                ['slug' => $categoryData['slug']],
+                [
+                    'name' => $categoryData['name'],
+                    'description' => $categoryData['description'] ?? null,
+                    'fallback_image_url' => $categoryData['image_path'] ?? null,
+                ]
             );
         }
 
-        // 5. Products (25 items: 5 per category)
-        $productsData = [
-            // --- SEPATU ---
-            [
-                'category_slug' => 'sepatu',
-                'name' => 'Nike Air Max 270 Black White',
-                'slug' => 'nike-air-max-270-black-white',
-                'sku' => 'RLO-SH-001',
-                'condition' => ProductCondition::LikeNew,
-                'price' => 1250000,
-                'original_price' => 2200000,
-                'weight_grams' => 1100,
-                'stock' => 3,
-                'description' => "Sepatu sneakers Nike Air Max 270 Black White original preloved.\n\nKondisi 9.5/10 (Seperti Baru). Outsole masih tebal, insole original empuk, no minus sobek, siap pakai langsung gaya.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80',
-                    'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-            [
-                'category_slug' => 'sepatu',
-                'name' => 'Adidas Ultraboost Light Core Black',
-                'slug' => 'adidas-ultraboost-light-core-black',
-                'sku' => 'RLO-SH-002',
-                'condition' => ProductCondition::New,
-                'price' => 2400000,
-                'original_price' => 3100000,
-                'weight_grams' => 950,
-                'stock' => 5,
-                'description' => "Brand New In Box (BNIB) Adidas Ultraboost Light.\n\nKondisi 10/10 (Baru). Sepatu lari premium dengan bantalan Boost ternyaman, lengkap tag dan struk pembelian resmi.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-            [
-                'category_slug' => 'sepatu',
-                'name' => 'New Balance 990v5 Made in USA Grey',
-                'slug' => 'new-balance-990v5-made-in-usa-grey',
-                'sku' => 'RLO-SH-003',
-                'condition' => ProductCondition::LikeNew,
-                'price' => 2150000,
-                'original_price' => 3999000,
-                'weight_grams' => 1150,
-                'stock' => 2,
-                'description' => "Sneakers legendaris New Balance 990v5 abu-abu ikonik buatan Amerika Serikat.\n\nKondisi 9.3/10 (Seperti Baru). Suede pigskin bersih terawat, midsole ENCAP kokoh, tapak karet sangat minim abrasi, lengkap kotak pengganti.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-            [
-                'category_slug' => 'sepatu',
-                'name' => 'Red Wing Heritage Iron Ranger 8111 Boots',
-                'slug' => 'red-wing-heritage-iron-ranger-8111-boots',
-                'sku' => 'RLO-SH-004',
-                'condition' => ProductCondition::Good,
-                'price' => 3200000,
-                'original_price' => 5800000,
-                'weight_grams' => 1800,
-                'stock' => 1,
-                'description' => "Boots kerja klasik Red Wing 8111 Amber Harness leather buatan Minnesota USA.\n\nKondisi 8.7/10 (Bagus). Kulit tebal berpatina ganteng natural, sol Vibram 430 Mini-Lug masih tebal, konstruksi Goodyear Welt abadi.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1520639888713-7851133b1ed0?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-            [
-                'category_slug' => 'sepatu',
-                'name' => 'Dr. Martens 1461 Smooth Leather 3-Eye Shoe',
-                'slug' => 'dr-martens-1461-smooth-leather-3-eye-shoe',
-                'sku' => 'RLO-SH-005',
-                'condition' => ProductCondition::Fair,
-                'price' => 980000,
-                'original_price' => 2399000,
-                'weight_grams' => 1300,
-                'stock' => 2,
-                'description' => "Sepatu oxford kasual Dr. Martens 1461 Black Smooth original.\n\nKondisi 7.8/10 (Cukup). Ada lipatan alami di vamp depan khas kulit Dr. Martens, jahitan welt kuning masih kuat, sol AirWair tahan minyak.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1514989940723-e8e51635b782?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-
-            // --- TAS ---
-            [
-                'category_slug' => 'tas',
-                'name' => 'Fjallraven Kanken Classic Backpack Ochre',
-                'slug' => 'fjallraven-kanken-classic-backpack-ochre',
-                'sku' => 'RLO-BG-001',
-                'condition' => ProductCondition::Good,
-                'price' => 680000,
-                'original_price' => 1350000,
-                'weight_grams' => 600,
-                'stock' => 2,
-                'description' => "Tas punggung Fjallraven Kanken warna Ochre Yellow original.\n\nKondisi 8.5/10 (Bagus). Bahan Vinylon F awet tahan air, retsleting YKK mulus, ada pemakaian wajar di bagian bawah, tanpa robek.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-            [
-                'category_slug' => 'tas',
-                'name' => 'Coach Vintage Leather Duffle Bag',
-                'slug' => 'coach-vintage-leather-duffle-bag',
-                'sku' => 'RLO-BG-002',
-                'condition' => ProductCondition::Fair,
-                'price' => 1850000,
-                'original_price' => 5500000,
-                'weight_grams' => 1400,
-                'stock' => 1,
-                'description' => "Tas kulit asli Coach Vintage Duffle koleksi antik.\n\nKondisi 7.5/10 (Cukup). Kulit tebal berpatina alami vintage yang estetik, tali selempang kokoh, hardware kuningan sedikit pudar alami.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-            [
-                'category_slug' => 'tas',
-                'name' => 'Porter Yoshida & Co Tanker 2-Way Helmet Bag Black',
-                'slug' => 'porter-yoshida-tanker-2-way-helmet-bag-black',
-                'sku' => 'RLO-BG-003',
-                'condition' => ProductCondition::LikeNew,
-                'price' => 2650000,
-                'original_price' => 4200000,
-                'weight_grams' => 850,
-                'stock' => 2,
-                'description' => "Tas jinjing & selempang ikonik Porter Tokyo Tanker series nilon MA-1 militer.\n\nKondisi 9.4/10 (Seperti Baru). Bahan nilon satin empuk khas Porter, lining oranye cerah bersih tanpa noda tinta, kancing snap kencang sempurna.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-            [
-                'category_slug' => 'tas',
-                'name' => 'Freitag F11 Lassie Messenger Bag Recycled Tarp',
-                'slug' => 'freitag-f11-lassie-messenger-bag',
-                'sku' => 'RLO-BG-004',
-                'condition' => ProductCondition::Good,
-                'price' => 1750000,
-                'original_price' => 2900000,
-                'weight_grams' => 750,
-                'stock' => 1,
-                'description' => "Tas kurir ramah lingkungan dari terpal truk daur ulang asal Zurich Swiss.\n\nKondisi 8.6/10 (Bagus). Desain motif unik 1-of-1 di dunia, velcro merekat sangat kuat, sabuk pengaman mobil sebagai strap super kuat.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-            [
-                'category_slug' => 'tas',
-                'name' => 'Bellroy Classic Backpack Plus 24L Charcoal',
-                'slug' => 'bellroy-classic-backpack-plus-24l-charcoal',
-                'sku' => 'RLO-BG-005',
-                'condition' => ProductCondition::New,
-                'price' => 1850000,
-                'original_price' => 2490000,
-                'weight_grams' => 950,
-                'stock' => 3,
-                'description' => "Backpack modern urban komuter Bellroy kapasitas 24 Liter warna Charcoal.\n\nKondisi 10/10 (Baru dengan tag). Kompartemen laptop terpisah busa tebal hingga 16 inci, saku akses cepat tersembunyi, kain tahan cipratan air.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1577733966973-d680bffd2e80?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-
-            // --- JAM TANGAN ---
-            [
-                'category_slug' => 'jam-tangan',
-                'name' => 'Seiko 5 Sports Automatic SRPD55K1',
-                'slug' => 'seiko-5-sports-automatic-srpd55k1',
-                'sku' => 'RLO-WT-001',
-                'condition' => ProductCondition::LikeNew,
-                'price' => 2850000,
-                'original_price' => 4100000,
-                'weight_grams' => 450,
-                'stock' => 2,
-                'description' => "Jam tangan mekanik otomatis Seiko 5 Sports dial hitam klasik.\n\nKondisi 9.5/10 (Seperti Baru). Kaliber 4R36 power reserve 41 jam, bezel rotating lancar, kaca hardlex mulus tanpa baret, fullset box dan kartu garansi.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-            [
-                'category_slug' => 'jam-tangan',
-                'name' => 'Apple Watch Series 8 GPS 45mm Midnight',
-                'slug' => 'apple-watch-series-8-gps-45mm-midnight',
-                'sku' => 'RLO-WT-002',
-                'condition' => ProductCondition::Good,
-                'price' => 4300000,
-                'original_price' => 6999000,
-                'weight_grams' => 350,
-                'stock' => 3,
-                'description' => "Smartwatch Apple Watch Series 8 Aluminium Midnight.\n\nKondisi 9/10 (Bagus). Battery Health 94%, fungsi sensor ECG dan detak jantung 100% normal, kelengkapan kabel charger magnetik original.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-            [
-                'category_slug' => 'jam-tangan',
-                'name' => 'Hamilton Khaki Field Mechanical 38mm White Dial',
-                'slug' => 'hamilton-khaki-field-mechanical-38mm-white-dial',
-                'sku' => 'RLO-WT-003',
-                'condition' => ProductCondition::LikeNew,
-                'price' => 6200000,
-                'original_price' => 8900000,
-                'weight_grams' => 350,
-                'stock' => 1,
-                'description' => "Jam tangan militer mekanik putar tangan Swiss Hamilton Khaki Field.\n\nKondisi 9.6/10 (Seperti Baru). Kaliber H-50 dengan power reserve 80 jam, case stainless sandblasted matte bebas silau, kaca safir jernih tanpa cacat.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-            [
-                'category_slug' => 'jam-tangan',
-                'name' => 'Casio G-Shock DW-5600BB All Black Series',
-                'slug' => 'casio-g-shock-dw-5600bb-all-black',
-                'sku' => 'RLO-WT-004',
-                'condition' => ProductCondition::Good,
-                'price' => 650000,
-                'original_price' => 1299000,
-                'weight_grams' => 250,
-                'stock' => 4,
-                'description' => "G-Shock kotak klasik seri DW-5600BB matte stealth black.\n\nKondisi 8.9/10 (Bagus). Bezel dan strap resin bersih, tombol-tombol empuk, ketahanan air 200m teruji aman untuk berenang dan outdoor.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-            [
-                'category_slug' => 'jam-tangan',
-                'name' => 'Tissot PRX Powermatic 80 Blue Dial Automatic',
-                'slug' => 'tissot-prx-powermatic-80-blue-dial',
-                'sku' => 'RLO-WT-005',
-                'condition' => ProductCondition::New,
-                'price' => 8750000,
-                'original_price' => 11200000,
-                'weight_grams' => 500,
-                'stock' => 2,
-                'description' => "Jam tangan sporty terintegrasi Tissot PRX Powermatic 80 dial waffle biru.\n\nKondisi 10/10 (Baru Bergaransi Resmi). Mesin otomatis Powermatic 80 berpepatah Nivachron anti-magnetik, rantai terintegrasi satin finish mewah.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1533139502658-0198f920d8e8?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-
-            // --- ELEKTRONIK ---
-            [
-                'category_slug' => 'elektronik',
-                'name' => 'Sony WH-1000XM4 Noise Canceling Headphones',
-                'slug' => 'sony-wh-1000xm4-noise-canceling-headphones',
-                'sku' => 'RLO-EL-001',
-                'condition' => ProductCondition::LikeNew,
-                'price' => 2950000,
-                'original_price' => 4500000,
-                'weight_grams' => 800,
-                'stock' => 4,
-                'description' => "Headphone nirkabel terbaik kelas dunia Sony WH-1000XM4 warna Hitam.\n\nKondisi 9.5/10 (Seperti Baru). ANC kedap suara luar biasa, baterai tahan 30 jam, earpad empuk bebas ngelupas, lengkap hardcase dan kabel.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-            [
-                'category_slug' => 'elektronik',
-                'name' => 'Fujifilm X-T30 Mirrorless Camera + XC 15-45mm Kit',
-                'slug' => 'fujifilm-x-t30-mirrorless-camera-kit',
-                'sku' => 'RLO-EL-002',
-                'condition' => ProductCondition::LikeNew,
-                'price' => 9850000,
-                'original_price' => 14500000,
-                'weight_grams' => 1200,
-                'stock' => 1,
-                'description' => "Kamera mirrorless retro Fujifilm X-T30 Charcoal Silver dengan simulasi film khas Fuji.\n\nKondisi 9.4/10 (Seperti Baru). Shutter count rendah di bawah 3.000 jepretan, sensor X-Trans CMOS 4 bersih kinclong, lensa bebas jamur dan debu.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-            [
-                'category_slug' => 'elektronik',
-                'name' => 'Marshall Acton II Bluetooth Speaker Classic Black',
-                'slug' => 'marshall-acton-ii-bluetooth-speaker-black',
-                'sku' => 'RLO-EL-003',
-                'condition' => ProductCondition::Good,
-                'price' => 2450000,
-                'original_price' => 3999000,
-                'weight_grams' => 2850,
-                'stock' => 2,
-                'description' => "Speaker home audio legendaris Marshall Acton II berkarakter suara hangat dan nendang.\n\nKondisi 8.8/10 (Bagus). Knob bass, treble, dan volume berputar halus, vinyl body mulus tanpa robek, suara bass mantap bebas cempreng.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-            [
-                'category_slug' => 'elektronik',
-                'name' => 'Keychron Q1 V2 QMK Custom Mechanical Keyboard',
-                'slug' => 'keychron-q1-v2-qmk-custom-mechanical-keyboard',
-                'sku' => 'RLO-EL-004',
-                'condition' => ProductCondition::LikeNew,
-                'price' => 2100000,
-                'original_price' => 2890000,
-                'weight_grams' => 1950,
-                'stock' => 3,
-                'description' => "Keyboard mekanikal premium bodi aluminium solid CNC layout 75% hot-swappable.\n\nKondisi 9.5/10 (Seperti Baru). Gateron G Pro Red switches linear halus, double-gasket mount empuk, keycaps PBT tahan kilap, kabel braided Type-C original.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-            [
-                'category_slug' => 'elektronik',
-                'name' => 'Nintendo Switch OLED Model White Console',
-                'slug' => 'nintendo-switch-oled-model-white-console',
-                'sku' => 'RLO-EL-005',
-                'condition' => ProductCondition::Fair,
-                'price' => 2850000,
-                'original_price' => 4699000,
-                'weight_grams' => 1400,
-                'stock' => 2,
-                'description' => "Konsol game genggam Nintendo Switch varian layar OLED 7 inci warna Putih.\n\nKondisi 7.9/10 (Cukup). Ada lecet halus pemakaian di dock, layar terlindungi tempered glass bebas baret, Joy-Con normal tanpa drift.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-
-            // --- PAKAIAN ---
-            [
-                'category_slug' => 'pakaian',
-                'name' => 'Levi\'s Vintage Denim Trucker Jacket Type III',
-                'slug' => 'levis-vintage-denim-trucker-jacket-type-iii',
-                'sku' => 'RLO-CL-001',
-                'condition' => ProductCondition::Good,
-                'price' => 750000,
-                'original_price' => 1599000,
-                'weight_grams' => 900,
-                'stock' => 1,
-                'description' => "Jaket jeans denim Levi's original Type III Trucker Jacket warna Medium Indigo.\n\nKondisi 8.8/10 (Bagus). Bahan rigid denim tebal, fading alami keren khas jaket vintage, kancing kuningan utuh semua.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-            [
-                'category_slug' => 'pakaian',
-                'name' => 'Carhartt Detroit Jacket J97 Blanket Lined Vintage',
-                'slug' => 'carhartt-detroit-jacket-j97-blanket-lined',
-                'sku' => 'RLO-CL-002',
-                'condition' => ProductCondition::Fair,
-                'price' => 1950000,
-                'original_price' => 3800000,
-                'weight_grams' => 1350,
-                'stock' => 1,
-                'description' => "Jaket kerja vintage Carhartt Detroit J97 warna Carhartt Brown lining selimut hangat.\n\nKondisi 7.7/10 (Cukup - Authentic Distressed). Kerah korduroi cokelat tua, ritsleting dada lancar, fading alami khas workwear Amerika.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-            [
-                'category_slug' => 'pakaian',
-                'name' => 'Barbour Classic Bedale Waxed Cotton Jacket Olive',
-                'slug' => 'barbour-classic-bedale-waxed-cotton-jacket-olive',
-                'sku' => 'RLO-CL-003',
-                'condition' => ProductCondition::Good,
-                'price' => 3650000,
-                'original_price' => 6500000,
-                'weight_grams' => 1500,
-                'stock' => 1,
-                'description' => "Jaket katun berlapis lilin (waxed) asal Inggris Barbour Classic Bedale warna Olive Green.\n\nKondisi 8.6/10 (Bagus). Lapisan lilin baru di-rewax terawat wangi, lining katun tartan Barbour bersih, kancing storm flap lengkap.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-            [
-                'category_slug' => 'pakaian',
-                'name' => 'Ralph Lauren Custom Fit Oxford Cotton Shirt White',
-                'slug' => 'ralph-lauren-custom-fit-oxford-cotton-shirt-white',
-                'sku' => 'RLO-CL-004',
-                'condition' => ProductCondition::LikeNew,
-                'price' => 620000,
-                'original_price' => 1850000,
-                'weight_grams' => 400,
-                'stock' => 4,
-                'description' => "Kemeja formal & kasual Ralph Lauren bahan katun Oxford tebal berserat lembut.\n\nKondisi 9.4/10 (Seperti Baru). Bordir pony logo multi-warna presisi, kerah kancing tegak rapi, warna putih bersih bebas noda kuning kerah.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-            [
-                'category_slug' => 'pakaian',
-                'name' => 'Stussy 8 Ball Heavyweight Fleece Hoodie Ash Grey',
-                'slug' => 'stussy-8-ball-heavyweight-fleece-hoodie-ash-grey',
-                'sku' => 'RLO-CL-005',
-                'condition' => ProductCondition::New,
-                'price' => 1450000,
-                'original_price' => 2200000,
-                'weight_grams' => 950,
-                'stock' => 3,
-                'description' => "Hoodie fleece streetwear Stussy motif ikonik bola 8 (8 Ball) di bagian punggung.\n\nKondisi 10/10 (Baru dengan tag plastik). Bahan katun fleece gramasi tebal 350gsm, sablon grafis tebal mulus tanpa retak.",
-                'fallback_image_urls' => [
-                    'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80',
-                ],
-            ],
-        ];
-
-        $seededProducts = [];
-        foreach ($productsData as $item) {
+        foreach ($payload['products'] ?? [] as $item) {
             $category = $categories[$item['category_slug']] ?? null;
             if (! $category) {
                 continue;
             }
 
-            $seededProducts[$item['sku']] = Product::firstOrCreate(
+            Product::updateOrCreate(
                 ['sku' => $item['sku']],
                 [
                     'category_id' => $category->id,
                     'name' => $item['name'],
                     'slug' => $item['slug'],
-                    'condition' => $item['condition'],
-                    'price' => $item['price'],
-                    'original_price' => $item['original_price'],
-                    'weight_grams' => $item['weight_grams'],
-                    'stock' => $item['stock'],
+                    'condition' => ProductCondition::from($item['condition']),
+                    'price' => (int) $item['price'],
+                    'original_price' => isset($item['original_price']) ? (int) $item['original_price'] : null,
+                    'weight_grams' => (int) $item['weight_grams'],
+                    'stock' => (int) $item['stock'],
                     'description' => $item['description'],
                     'is_active' => true,
-                    'fallback_image_urls' => $item['fallback_image_urls'],
+                    'fallback_image_urls' => array_values(array_unique($item['images'] ?? [])),
                 ]
             );
         }
 
-        // 6. Sample Orders (6 orders covering all OrderStatus cases)
+        $productsByCategory = Product::with('category')
+            ->orderBy('id')
+            ->get()
+            ->groupBy(fn (Product $product): string => $product->category->slug);
+
+        $pickProduct = fn (string $categorySlug, int $index = 0): ?Product => $productsByCategory->get($categorySlug)?->get($index);
+
+        // 5. Sample Orders (6 orders covering all OrderStatus cases)
         $budiAddrPayload = [
             'recipient_name' => $budiAddress->recipient_name,
             'phone_number' => $budiAddress->phone_number,
@@ -576,12 +167,12 @@ class DatabaseSeeder extends Seeder
                 'created_at' => now()->subDays(10),
                 'shipping_address' => $budiAddrPayload,
                 'items' => [
-                    ['sku' => 'RLO-WT-001', 'qty' => 1],
+                    ['product' => $pickProduct('jam-tangan', 0), 'qty' => 1],
                 ],
                 'shipment' => [
                     'courier_code' => 'jne',
                     'courier_service' => 'REG',
-                    'shipping_cost' => 12000,
+                    'shipping_cost' => 18000,
                     'tracking_number' => 'MOCK-JNE-20261011-6891',
                     'status' => ShippingStatus::Delivered,
                     'shipped_at' => now()->subDays(8),
@@ -611,13 +202,13 @@ class DatabaseSeeder extends Seeder
                 'created_at' => now()->subDays(3),
                 'shipping_address' => $sitiAddrPayload,
                 'items' => [
-                    ['sku' => 'RLO-SH-001', 'qty' => 1],
-                    ['sku' => 'RLO-BG-001', 'qty' => 1],
+                    ['product' => $pickProduct('sepatu', 0), 'qty' => 1],
+                    ['product' => $pickProduct('tas', 0), 'qty' => 1],
                 ],
                 'shipment' => [
                     'courier_code' => 'sicepat',
                     'courier_service' => 'BEST',
-                    'shipping_cost' => 36000,
+                    'shipping_cost' => 24000,
                     'tracking_number' => 'MOCK-SICEPAT-20261016-7102',
                     'status' => ShippingStatus::InTransit,
                     'shipped_at' => now()->subDays(2),
@@ -646,12 +237,12 @@ class DatabaseSeeder extends Seeder
                 'created_at' => now()->subDay(),
                 'shipping_address' => $budiAddrPayload,
                 'items' => [
-                    ['sku' => 'RLO-EL-001', 'qty' => 1],
+                    ['product' => $pickProduct('elektronik', 0), 'qty' => 1],
                 ],
                 'shipment' => [
                     'courier_code' => 'jnt',
                     'courier_service' => 'EZ',
-                    'shipping_cost' => 14000,
+                    'shipping_cost' => 15000,
                     'tracking_number' => null,
                     'status' => ShippingStatus::Pending,
                     'shipped_at' => null,
@@ -667,7 +258,7 @@ class DatabaseSeeder extends Seeder
                     'status' => PaymentStatus::Paid,
                     'paid_at' => now()->subDay(),
                 ],
-                'customer_note' => 'Tolong dicek fungsi ANC sebelum dipacking.',
+                'customer_note' => 'Tolong dicek fungsi sebelum dipacking.',
             ],
 
             // Order 4: Paid / Waiting Manual Verification (with demo proof fallback image)
@@ -678,12 +269,12 @@ class DatabaseSeeder extends Seeder
                 'created_at' => now()->subHours(18),
                 'shipping_address' => $sitiAddrPayload,
                 'items' => [
-                    ['sku' => 'RLO-CL-001', 'qty' => 1],
+                    ['product' => $pickProduct('pakaian', 0), 'qty' => 1],
                 ],
                 'shipment' => [
                     'courier_code' => 'jne',
                     'courier_service' => 'REG',
-                    'shipping_cost' => 12000,
+                    'shipping_cost' => 14000,
                     'tracking_number' => null,
                     'status' => ShippingStatus::Pending,
                     'shipped_at' => null,
@@ -711,12 +302,12 @@ class DatabaseSeeder extends Seeder
                 'created_at' => now()->subHours(4),
                 'shipping_address' => $budiAddrPayload,
                 'items' => [
-                    ['sku' => 'RLO-SH-002', 'qty' => 1],
+                    ['product' => $pickProduct('sepatu', 1), 'qty' => 1],
                 ],
                 'shipment' => [
                     'courier_code' => 'sicepat',
                     'courier_service' => 'BEST',
-                    'shipping_cost' => 18000,
+                    'shipping_cost' => 20000,
                     'tracking_number' => null,
                     'status' => ShippingStatus::Pending,
                     'shipped_at' => null,
@@ -744,12 +335,12 @@ class DatabaseSeeder extends Seeder
                 'created_at' => now()->subDays(7),
                 'shipping_address' => $sitiAddrPayload,
                 'items' => [
-                    ['sku' => 'RLO-BG-002', 'qty' => 1],
+                    ['product' => $pickProduct('tas', 1), 'qty' => 1],
                 ],
                 'shipment' => [
                     'courier_code' => 'jne',
                     'courier_service' => 'REG',
-                    'shipping_cost' => 24000,
+                    'shipping_cost' => 28000,
                     'tracking_number' => null,
                     'status' => ShippingStatus::Pending,
                     'shipped_at' => null,
@@ -779,7 +370,7 @@ class DatabaseSeeder extends Seeder
             $orderItemsPayload = [];
 
             foreach ($orderData['items'] as $itemRef) {
-                $product = $seededProducts[$itemRef['sku']] ?? Product::where('sku', $itemRef['sku'])->first();
+                $product = $itemRef['product'] ?? null;
                 if (! $product) {
                     continue;
                 }
