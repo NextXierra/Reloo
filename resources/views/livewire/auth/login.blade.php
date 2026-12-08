@@ -73,44 +73,47 @@ new #[Layout('components.layouts.auth')] class extends Component {
 }; ?>
 
 <div class="flex flex-col gap-6">
-    <x-auth-header title="Log in to your account" description="Enter your email and password below to log in" />
+    <div class="flex flex-col gap-1 text-center">
+        <h1 class="font-serif text-[28px] leading-[34px] text-[#1F1B16]">Masuk ke akun Reloo</h1>
+        <p class="text-[13px] text-[#5E554A]">Masukkan email dan kata sandi Anda di bawah ini</p>
+    </div>
 
     <!-- Session Status -->
     <x-auth-session-status class="text-center" :status="session('status')" />
 
     <form wire:submit="login" class="flex flex-col gap-6">
         <!-- Email Address -->
-        <flux:input wire:model="email" label="{{ __('Email address') }}" type="email" name="email" required autofocus autocomplete="email" placeholder="email@example.com" />
+        <flux:input wire:model="email" label="Alamat email" type="email" name="email" required autofocus autocomplete="email" placeholder="nama@email.com" />
 
         <!-- Password -->
         <div class="relative">
             <flux:input
                 wire:model="password"
-                label="{{ __('Password') }}"
+                label="Kata sandi"
                 type="password"
                 name="password"
                 required
                 autocomplete="current-password"
-                placeholder="Password"
+                placeholder="Kata sandi"
             />
 
             @if (Route::has('password.request'))
-                <x-text-link class="absolute right-0 top-0" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
+                <x-text-link class="absolute right-0 top-0 text-[12px] text-[#5B21E6]" href="{{ route('password.request') }}">
+                    Lupa kata sandi?
                 </x-text-link>
             @endif
         </div>
 
         <!-- Remember Me -->
-        <flux:checkbox wire:model="remember" label="{{ __('Remember me') }}" />
+        <flux:checkbox wire:model="remember" label="Ingat saya" />
 
         <div class="flex items-center justify-end">
-            <flux:button variant="primary" type="submit" class="w-full">{{ __('Log in') }}</flux:button>
+            <flux:button variant="primary" type="submit" class="w-full min-h-[44px] bg-[#1F1B16] hover:bg-[#342E27] text-white">Masuk</flux:button>
         </div>
     </form>
 
-    <div class="space-x-1 text-center text-sm text-zinc-600 dark:text-zinc-400">
-        Don't have an account?
-        <x-text-link href="{{ route('register') }}">Sign up</x-text-link>
+    <div class="space-x-1 text-center text-[13px] text-[#5E554A]">
+        <span>Belum punya akun?</span>
+        <x-text-link href="{{ route('register') }}" class="text-[#5B21E6] font-medium">Daftar</x-text-link>
     </div>
 </div>

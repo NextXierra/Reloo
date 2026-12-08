@@ -171,6 +171,11 @@
                                 <p class="truncate text-[12px] text-[#7B7266]">{{ auth()->user()->email }}</p>
                             </div>
 
+                            <a href="{{ route('dashboard') }}" wire:navigate x-on:click="userOpen = false" class="u-transition flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-[13px] text-[#5E554A] hover:bg-[#EFE9DF] hover:text-[#1F1B16]">
+                                <x-unslop-icon name="home" size="15" />
+                                <span>Ringkasan akun</span>
+                            </a>
+
                             <a href="{{ route('orders.index') }}" wire:navigate x-on:click="userOpen = false" class="u-transition flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-[13px] text-[#5E554A] hover:bg-[#EFE9DF] hover:text-[#1F1B16]">
                                 <x-unslop-icon name="clipboard" size="15" />
                                 <span>Pesanan Saya</span>
@@ -272,6 +277,10 @@
             <div class="border-t border-[#E6E0D6] pt-3">
                 @auth
                     <div class="flex flex-col gap-1">
+                        <a href="{{ route('dashboard') }}" wire:navigate x-on:click="mobileOpen = false" class="flex min-h-[44px] items-center gap-2 rounded-[8px] px-3 text-[14px] text-[#1F1B16] hover:bg-[#EFE9DF]">
+                            <x-unslop-icon name="home" size="16" />
+                            <span>Ringkasan akun</span>
+                        </a>
                         <a href="{{ route('orders.index') }}" wire:navigate x-on:click="mobileOpen = false" class="flex min-h-[44px] items-center gap-2 rounded-[8px] px-3 text-[14px] text-[#1F1B16] hover:bg-[#EFE9DF]">
                             <x-unslop-icon name="clipboard" size="16" />
                             <span>Pesanan Saya</span>
@@ -383,5 +392,6 @@
     </footer>
 
     @livewireScripts
+    @fluxScripts
 </body>
 </html>

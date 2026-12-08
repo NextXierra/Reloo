@@ -18,6 +18,7 @@ use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Widgets\MonthlyRevenueChart;
+use App\Filament\Widgets\RecentOrdersWidget;
 use App\Filament\Widgets\SalesByCategoryChart;
 use App\Filament\Widgets\StatsOverviewWidget;
 use App\Models\Category;
@@ -292,22 +293,33 @@ class FilamentAdminResourcesTest extends TestCase
             'is_active' => true,
         ]);
 
-        $this->createOrderWithItem($this->customer, $product, OrderStatus::Completed, PaymentStatus::Paid);
+        $order = $this->createOrderWithItem($this->customer, $product, OrderStatus::Completed, PaymentStatus::Paid);
 
         Livewire::test(StatsOverviewWidget::class)
             ->assertOk()
-            ->assertSee('Total Omset')
-            ->assertSee('Total Pesanan')
-            ->assertSee('Produk Aktif')
-            ->assertSee('Stok Menipis');
+            ->assertSee('Total omset')
+            ->assertSee('Total pesanan')
+            ->assertSee('Menunggu pembayaran')
+            ->assertSee('Produk aktif');
 
         Livewire::test(MonthlyRevenueChart::class)
             ->assertOk()
-            ->assertSee('Omset Bulanan');
+            ->assertSee('Omset bulanan');
 
         Livewire::test(SalesByCategoryChart::class)
             ->assertOk()
-            ->assertSee('Penjualan per Kategori');
+            ->assertSee('Penjualan per kategori');
+
+        Livewire::test(RecentOrdersWidget::class)
+            ->assertOk()
+            ->assertSee('Pesanan terbaru')
+            ->assertSee($order->order_number);
+
+        $this->actingAs($this->admin)
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('Dashboard ·')
+            ->assertSee('Tambah produk');
     }
 
     public function test_invoice_pdf_route_authorization_and_content_type(): void

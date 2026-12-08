@@ -36,7 +36,10 @@ new #[Layout('components.layouts.auth')] class extends Component {
 }; ?>
 
 <div class="flex flex-col gap-6">
-    <x-auth-header title="Create an account" description="Enter your details below to create your account" />
+    <div class="flex flex-col gap-1 text-center">
+        <h1 class="font-serif text-[28px] leading-[34px] text-[#1F1B16]">Buat akun Reloo</h1>
+        <p class="text-[13px] text-[#5E554A]">Isi data diri Anda untuk mulai berbelanja</p>
+    </div>
 
     <!-- Session Status -->
     <x-auth-session-status class="text-center" :status="session('status')" />
@@ -44,12 +47,12 @@ new #[Layout('components.layouts.auth')] class extends Component {
     <form wire:submit="register" class="flex flex-col gap-6">
         <!-- Name -->
         <div class="grid gap-2">
-            <flux:input wire:model="name" id="name" label="{{ __('Name') }}" type="text" name="name" required autofocus autocomplete="name" placeholder="Full name" />
+            <flux:input wire:model="name" id="name" label="Nama lengkap" type="text" name="name" required autofocus autocomplete="name" placeholder="Nama lengkap" />
         </div>
 
         <!-- Email Address -->
         <div class="grid gap-2">
-            <flux:input wire:model="email" id="email" label="{{ __('Email address') }}" type="email" name="email" required autocomplete="email" placeholder="email@example.com" />
+            <flux:input wire:model="email" id="email" label="Alamat email" type="email" name="email" required autocomplete="email" placeholder="nama@email.com" />
         </div>
 
         <!-- Password -->
@@ -57,12 +60,12 @@ new #[Layout('components.layouts.auth')] class extends Component {
             <flux:input
                 wire:model="password"
                 id="password"
-                label="{{ __('Password') }}"
+                label="Kata sandi"
                 type="password"
                 name="password"
                 required
                 autocomplete="new-password"
-                placeholder="Password"
+                placeholder="Kata sandi"
             />
         </div>
 
@@ -71,24 +74,24 @@ new #[Layout('components.layouts.auth')] class extends Component {
             <flux:input
                 wire:model="password_confirmation"
                 id="password_confirmation"
-                label="{{ __('Confirm password') }}"
+                label="Konfirmasi kata sandi"
                 type="password"
                 name="password_confirmation"
                 required
                 autocomplete="new-password"
-                placeholder="Confirm password"
+                placeholder="Ulangi kata sandi"
             />
         </div>
 
         <div class="flex items-center justify-end">
-            <flux:button type="submit" variant="primary" class="w-full">
-                {{ __('Create account') }}
+            <flux:button type="submit" variant="primary" class="w-full min-h-[44px] bg-[#1F1B16] hover:bg-[#342E27] text-white">
+                Daftar akun
             </flux:button>
         </div>
     </form>
 
-    <div class="space-x-1 text-center text-sm text-zinc-600 dark:text-zinc-400">
-        Already have an account?
-        <x-text-link href="{{ route('login') }}">Log in</x-text-link>
+    <div class="space-x-1 text-center text-[13px] text-[#5E554A]">
+        <span>Sudah punya akun?</span>
+        <x-text-link href="{{ route('login') }}" class="text-[#5B21E6] font-medium">Masuk</x-text-link>
     </div>
 </div>

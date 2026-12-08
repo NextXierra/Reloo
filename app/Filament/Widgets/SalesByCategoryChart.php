@@ -3,52 +3,92 @@
 namespace App\Filament\Widgets;
 
 use App\Enums\OrderStatus;
-use App\Models\OrderItem;
-use Filament\Widgets\ChartWidget;
+use App\Models\Category;
+use Carbon\CarbonImmutable;
+use Filament\Widgets\Widget;
+use Illuminate\Support\Facades\DB;
 
-class SalesByCategoryChart extends ChartWidget
+class SalesByCategoryChart extends Widget
 {
-    protected ?string $heading = 'Penjualan per Kategori';
+    protected static ?int $sort = 3;
 
-    protected ?string $description = 'Kontribusi omset per kategori produk';
+    protected string $view = 'filament.widgets.sales-by-category-chart';
 
-    protected int|string|array $columnSpan = 1;
+    /** @var int|string|array<string, ?int> */
+    protected int|string|array $columnSpan = [
+        'default' => 1,
+        'lg' => 4,
+    ];
 
-    protected function getData(): array
+    private const FULL_MONTHS = [
+        1 => 'Januari',
+        2 => 'Februari',
+        3 => 'Maret',
+        4 => 'April',
+        5 => 'Mei',
+        6 => 'Juni',
+        7 => 'Juli',
+        8 => 'Agustus',
+        9 => 'September',
+        10 => 'Oktober',
+        11 => 'November',
+        12 => 'Desember',
+    ];
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function getViewData(): array
     {
-        $revenueStatuses = [
-            OrderStatus::Paid->value,
-            OrderStatus::Processing->value,
-            OrderStatus::Shipped->value,
-            OrderStatus::Completed->value,
-        ];
+        $now = CarbonImmutable::now();
 
-        $rows = OrderItem::query()
+        $salesByCategoryId = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
-            ->leftJoin('products', 'order_items.product_id', '=', 'products.id')
-            ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
-            ->whereIn('orders.status', $revenueStatuses)
-            ->selectRaw("COALESCE(categories.name, 'Lainnya') as category_name, SUM(order_items.subtotal) as total_sales")
-            ->groupBy('category_name')
-            ->orderByDesc('total_sales')
-            ->get();
+            ->join('products', 'order_items.product_id', '=', 'products.id')
+            ->whereIn('orders.status', [
+                OrderStatus::Paid->value,
+                OrderStatus::Processing->value,
+                OrderStatus::Shipped->value,
+                OrderStatus::Completed->value,
+            ])
+            ->groupBy('products.category_id')
+            ->selectRaw('products.category_id, COALESCE(SUM(order_items.subtotal), 0) as total')
+            ->pluck('total', 'products.category_id');
 
-        $palette = ['#5B21E6', '#16A34A', '#B45309', '#525252', '#0284C7', '#737373'];
+        $rawCategories = Category::query()
+            ->orderBy('id')
+            ->get(['id', 'name'])
+            ->map(function (Category $category) use ($salesByCategoryId): array {
+                $total = (int) ($salesByCategoryId[$category->id] ?? 0);
+
+                return [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                    'total' => $total,
+                    'formatted_total' => 'Rp '.number_format($total, 0, ',', '.'),
+                    'pct' => 0.0,
+                ];
+            })
+            ->sort(function (array $a, array $b): int {
+                if ($a['total'] === $b['total']) {
+                    return $a['id'] <=> $b['id'];
+                }
+
+                return $b['total'] <=> $a['total'];
+            })
+            ->values();
+
+        $topTotal = (int) ($rawCategories->first()['total'] ?? 0);
+
+        $categorySales = $rawCategories->map(function (array $entry) use ($topTotal): array {
+            $entry['pct'] = $topTotal > 0 ? round(($entry['total'] / $topTotal) * 100, 1) : 0.0;
+
+            return $entry;
+        });
 
         return [
-            'datasets' => [
-                [
-                    'label' => 'Penjualan (Rp)',
-                    'data' => $rows->pluck('total_sales')->map(fn ($v): int => (int) $v)->all(),
-                    'backgroundColor' => array_slice($palette, 0, max(1, $rows->count())),
-                ],
-            ],
-            'labels' => $rows->pluck('category_name')->all(),
+            'categorySales' => $categorySales,
+            'currentMonthLabel' => self::FULL_MONTHS[$now->month].' '.$now->year,
         ];
-    }
-
-    protected function getType(): string
-    {
-        return 'doughnut';
     }
 }
