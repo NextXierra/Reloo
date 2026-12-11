@@ -12,7 +12,7 @@
     $shipment = $record->shipment;
     $proofUrl = $payment?->proofUrl();
 
-    $totalWeight = $record->items->sum(fn ($item): int => ((int) $item->weight_grams) * ((int) $item->quantity));
+    $totalWeight = (int) $record->items->sum('weight_grams');
     $addr = is_array($record->shipping_address) ? $record->shipping_address : [];
 
     $addressRegion = collect([
@@ -174,7 +174,7 @@
             </div>
 
             <p style="margin: 0; font-size: 13px; line-height: 20px; color: #737373;">
-                Dipesan {{ $record->created_at?->format('d M Y, H:i:s') ?? '-' }} WIB · {{ $record->user?->name ?? 'Guest' }}@if($record->user?->email) ({{ $record->user->email }})@endif
+                Dipesan {{ $record->created_at?->timezone('Asia/Jakarta')->format('d M Y, H:i:s') ?? '-' }} WIB · {{ $record->user?->name ?? 'Pelanggan dihapus' }}@if($record->user?->email) ({{ $record->user->email }})@endif
             </p>
         </div>
 
@@ -347,7 +347,7 @@
                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; line-height: 16px;">
                         <span style="color: #737373;">Waktu lunas</span>
                         <span class="reloo-mono" style="font-weight: 500; color: #171717; font-variant-numeric: tabular-nums;">
-                            {{ $payment->paid_at->format('d/m/Y H:i') }} WIB
+                            {{ $payment->paid_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB
                         </span>
                     </div>
                 @endif
@@ -437,7 +437,7 @@
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid #E5E5E7;">
                                 <span style="color: #737373;">Dikirim pada</span>
                                 <span class="reloo-mono" style="color: #171717; font-variant-numeric: tabular-nums;">
-                                    {{ $shipment->shipped_at->format('d/m/Y H:i') }} WIB
+                                    {{ $shipment->shipped_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB
                                 </span>
                             </div>
                         @endif
@@ -446,7 +446,7 @@
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid #E5E5E7;">
                                 <span style="color: #737373;">Diterima pada</span>
                                 <span class="reloo-mono" style="color: #15803D; font-weight: 500; font-variant-numeric: tabular-nums;">
-                                    {{ $shipment->delivered_at->format('d/m/Y H:i') }} WIB
+                                    {{ $shipment->delivered_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB
                                 </span>
                             </div>
                         @endif
@@ -511,7 +511,7 @@
                                     $timestamp = '-';
                                     if (! empty($entry['at'])) {
                                         try {
-                                            $timestamp = Carbon::parse($entry['at'])->format('d/m/Y H:i').' WIB';
+                                            $timestamp = Carbon::parse($entry['at'])->timezone('Asia/Jakarta')->format('d/m/Y H:i').' WIB';
                                         } catch (\Throwable) {
                                             $timestamp = (string) $entry['at'];
                                         }

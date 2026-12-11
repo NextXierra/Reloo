@@ -106,8 +106,17 @@ class EditProduct extends EditRecord
         $data['slug'] = $slug;
 
         $externalUrl = trim((string) ($data['external_image_url'] ?? ''));
+        $existingFallback = is_array($this->record->fallback_image_urls)
+            ? array_values(array_filter($this->record->fallback_image_urls, fn ($url): bool => is_string($url) && trim($url) !== ''))
+            : [];
+
         if ($externalUrl !== '') {
-            $data['fallback_image_urls'] = [$externalUrl];
+            if ($existingFallback !== []) {
+                $existingFallback[0] = $externalUrl;
+            } else {
+                $existingFallback = [$externalUrl];
+            }
+            $data['fallback_image_urls'] = array_values(array_unique($existingFallback));
         }
         unset($data['external_image_url']);
 

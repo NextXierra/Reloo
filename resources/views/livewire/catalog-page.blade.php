@@ -10,38 +10,58 @@
 
 <div class="max-w-[1280px] mx-auto px-4 sm:px-8 pt-10 pb-24 space-y-8">
 
-    <!-- Breadcrumb Bar -->
-    <div class="pb-4 border-b border-[#E6E0D6] flex flex-wrap items-center justify-between gap-4">
-        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-[13px] leading-[20px]">
-            <a href="{{ route('home') }}" wire:navigate class="text-[#7B7266] hover:text-[#1F1B16] u-transition">Beranda</a>
-            <span class="font-mono text-[12px] text-[#D5CEC2]">/</span>
-            @if($activeCategory)
-                <a href="{{ route('catalog') }}" wire:navigate class="text-[#7B7266] hover:text-[#1F1B16] u-transition">Katalog</a>
+    <!-- Breadcrumb Bar & Heading -->
+    <div class="pb-4 border-b border-[#E6E0D6] space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-[13px] leading-[20px]">
+                <a href="{{ route('home') }}" wire:navigate class="text-[#7B7266] hover:text-[#1F1B16] u-transition">Beranda</a>
                 <span class="font-mono text-[12px] text-[#D5CEC2]">/</span>
-                <span class="font-medium text-[#1F1B16]">{{ $activeCategory->name }}</span>
-            @else
-                <span class="font-medium text-[#1F1B16]">Katalog</span>
-            @endif
-        </nav>
+                @if($activeCategory)
+                    <a href="{{ route('catalog') }}" wire:navigate class="text-[#7B7266] hover:text-[#1F1B16] u-transition">Katalog</a>
+                    <span class="font-mono text-[12px] text-[#D5CEC2]">/</span>
+                    <span class="font-medium text-[#1F1B16]">{{ $activeCategory->name }}</span>
+                @else
+                    <span class="font-medium text-[#1F1B16]">Katalog</span>
+                @endif
+            </nav>
 
-        <div class="flex items-center gap-4">
-            <span class="font-mono text-[12px] leading-[16px] text-[#7B7266] tabular-nums">
-                {{ $products->total() }} item tersedia
-            </span>
-            @if($hasActiveFilters)
-                <button type="button" wire:click="resetFilters" class="inline-flex items-center gap-1 text-[12px] leading-[16px] font-medium text-[#B91C1C] hover:underline cursor-pointer">
-                    <x-unslop-icon name="x" :size="14" />
-                    <span>Reset filter</span>
-                </button>
-            @endif
+            <div class="flex items-center gap-4">
+                <span class="font-mono text-[12px] leading-[16px] text-[#7B7266] tabular-nums">
+                    {{ $products->total() }} item tersedia
+                </span>
+                @if($hasActiveFilters)
+                    <button type="button" wire:click="resetFilters" class="inline-flex items-center gap-1 text-[12px] leading-[16px] font-medium text-[#B91C1C] hover:underline cursor-pointer">
+                        <x-unslop-icon name="x" :size="14" />
+                        <span>Reset filter</span>
+                    </button>
+                @endif
+            </div>
         </div>
+
+        <h1 class="font-serif text-[32px] leading-[36px] tracking-[-0.5px] text-[#1F1B16]">
+            {{ $activeCategory ? $activeCategory->name : 'Katalog Belanja' }}
+        </h1>
     </div>
 
-    <div class="flex flex-col lg:flex-row gap-8 items-start">
+    <div x-data="{ filtersOpen: false }" class="flex flex-col lg:flex-row gap-8 items-start">
 
         <!-- Filter Sidebar (280px) -->
-        <aside class="w-full lg:w-[280px] shrink-0">
-            <form wire:submit="applyFilters" class="bg-[#FDFBF7] border border-[#E6E0D6] rounded-[16px] p-5 space-y-5">
+        <aside class="w-full lg:w-[280px] shrink-0 space-y-3">
+            <button
+                type="button"
+                x-on:click="filtersOpen = !filtersOpen"
+                :aria-expanded="filtersOpen.toString()"
+                class="lg:hidden w-full h-10 px-4 rounded-[12px] bg-[#FDFBF7] border border-[#E6E0D6] flex items-center justify-between text-[13px] font-medium text-[#1F1B16] cursor-pointer"
+            >
+                <span>Filter &amp; Urutkan</span>
+                <x-unslop-icon name="chevron_down" size="15" class="text-[#7B7266]" />
+            </button>
+
+            <form
+                wire:submit="applyFilters"
+                x-bind:class="filtersOpen ? 'block' : 'hidden lg:block'"
+                class="bg-[#FDFBF7] border border-[#E6E0D6] rounded-[16px] p-5 space-y-5"
+            >
                 <!-- Sorting -->
                 <div>
                     <label for="catalog-sort" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">

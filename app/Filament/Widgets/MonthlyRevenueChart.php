@@ -3,9 +3,9 @@
 namespace App\Filament\Widgets;
 
 use App\Enums\OrderStatus;
-use App\Models\Order;
 use Carbon\CarbonImmutable;
 use Filament\Widgets\Widget;
+use Illuminate\Support\Facades\DB;
 
 class MonthlyRevenueChart extends Widget
 {
@@ -19,36 +19,6 @@ class MonthlyRevenueChart extends Widget
         'lg' => 8,
     ];
 
-    private const SHORT_MONTHS = [
-        1 => 'Jan',
-        2 => 'Feb',
-        3 => 'Mar',
-        4 => 'Apr',
-        5 => 'Mei',
-        6 => 'Jun',
-        7 => 'Jul',
-        8 => 'Agu',
-        9 => 'Sep',
-        10 => 'Okt',
-        11 => 'Nov',
-        12 => 'Des',
-    ];
-
-    private const FULL_MONTHS = [
-        1 => 'Januari',
-        2 => 'Februari',
-        3 => 'Maret',
-        4 => 'April',
-        5 => 'Mei',
-        6 => 'Juni',
-        7 => 'Juli',
-        8 => 'Agustus',
-        9 => 'September',
-        10 => 'Oktober',
-        11 => 'November',
-        12 => 'Desember',
-    ];
-
     /**
      * @return array<string, mixed>
      */
@@ -57,30 +27,36 @@ class MonthlyRevenueChart extends Widget
         $now = CarbonImmutable::now();
         $sixMonthStart = $now->startOfMonth()->subMonthsNoOverflow(5);
 
-        $paidOrders = Order::query()
+        $driver = DB::getDriverName();
+        $monthExpr = match ($driver) {
+            'pgsql' => "TO_CHAR(created_at, 'YYYY-MM')",
+            'sqlite' => "strftime('%Y-%m', created_at)",
+            default => "DATE_FORMAT(created_at, '%Y-%m')",
+        };
+
+        $groupedTotals = DB::table('orders')
             ->whereIn('status', [
-                OrderStatus::Paid,
-                OrderStatus::Processing,
-                OrderStatus::Shipped,
-                OrderStatus::Completed,
+                OrderStatus::Paid->value,
+                OrderStatus::Processing->value,
+                OrderStatus::Shipped->value,
+                OrderStatus::Completed->value,
             ])
             ->where('created_at', '>=', $sixMonthStart)
-            ->get(['total_amount', 'created_at']);
-
-        $groupedTotals = $paidOrders
-            ->groupBy(fn (Order $order): string => $order->created_at->format('Y-m'))
-            ->map(fn ($group): int => (int) $group->sum('total_amount'));
+            ->groupByRaw($monthExpr)
+            ->selectRaw("{$monthExpr} as month_key, COALESCE(SUM(total_amount), 0) as total")
+            ->pluck('total', 'month_key');
 
         $monthlyRevenue = [];
         for ($i = 5; $i >= 0; $i--) {
             $slotDate = $now->startOfMonth()->subMonthsNoOverflow($i);
             $key = $slotDate->format('Y-m');
             $monthTotal = (int) ($groupedTotals[$key] ?? 0);
+            $localized = $slotDate->locale('id');
 
             $monthlyRevenue[] = [
                 'key' => $key,
-                'label' => self::SHORT_MONTHS[$slotDate->month],
-                'full_label' => self::FULL_MONTHS[$slotDate->month].' '.$slotDate->year,
+                'label' => $localized->translatedFormat('M'),
+                'full_label' => $localized->translatedFormat('F Y'),
                 'total' => $monthTotal,
                 'formatted_short' => self::formatShortRupiah($monthTotal),
                 'is_current' => $i === 0,
@@ -120,7 +96,7 @@ class MonthlyRevenueChart extends Widget
             ]
             : ['10 jt', '7,5 jt', '5 jt', '2,5 jt', '0'];
 
-        $currentMonthName = self::FULL_MONTHS[$now->month];
+        $currentMonthName = $now->locale('id')->translatedFormat('F');
 
         return [
             'monthlyRevenue' => $monthlyRevenue,

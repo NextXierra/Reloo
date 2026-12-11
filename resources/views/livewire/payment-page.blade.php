@@ -5,6 +5,7 @@
     $isQris = $payment?->isQris() ?? true;
     $isVa = $payment?->isVirtualAccount() ?? false;
     $isManual = ! $isQris && ! $isVa;
+    $isExpired = $payment?->expires_at?->isPast() ?? false;
     $isPending = ! $isPaid && ! $isCancelled;
 
     $statusMeta = $order->status === \App\Enums\OrderStatus::PendingPayment
@@ -34,7 +35,7 @@
     $vaFormatted = $payment?->formattedVaNumber() ?? '-';
 @endphp
 
-<div @if($isPending) wire:poll.5s @endif class="max-w-[896px] mx-auto px-4 sm:px-8 pt-10 pb-24 space-y-8">
+<div @if($isPending && ! $isExpired) wire:poll.5s @endif class="max-w-[896px] mx-auto px-4 sm:px-8 pt-10 pb-24 space-y-8">
 
     <!-- Centered Header -->
     <div class="pb-6 border-b border-[#E6E0D6] flex flex-col items-center text-center gap-3">

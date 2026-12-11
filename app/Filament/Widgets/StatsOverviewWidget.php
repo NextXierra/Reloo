@@ -6,10 +6,9 @@ use App\Enums\OrderStatus;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Filament\Resources\Products\ProductResource;
 use App\Models\Category;
-use App\Models\Order;
-use App\Models\Product;
 use Carbon\CarbonImmutable;
 use Filament\Widgets\Widget;
+use Illuminate\Support\Facades\DB;
 
 class StatsOverviewWidget extends Widget
 {
@@ -18,21 +17,6 @@ class StatsOverviewWidget extends Widget
     protected string $view = 'filament.widgets.stats-overview-widget';
 
     protected int|string|array $columnSpan = 'full';
-
-    private const FULL_MONTHS = [
-        1 => 'Januari',
-        2 => 'Februari',
-        3 => 'Maret',
-        4 => 'April',
-        5 => 'Mei',
-        6 => 'Juni',
-        7 => 'Juli',
-        8 => 'Agustus',
-        9 => 'September',
-        10 => 'Oktober',
-        11 => 'November',
-        12 => 'Desember',
-    ];
 
     /**
      * @return array<string, mixed>
@@ -43,28 +27,48 @@ class StatsOverviewWidget extends Widget
         $currentMonthStart = $now->startOfMonth();
         $prevMonthStart = $now->subMonthNoOverflow()->startOfMonth();
         $prevMonthEnd = $prevMonthStart->endOfMonth();
-        $prevMonthName = self::FULL_MONTHS[$prevMonthStart->month];
+        $prevMonthName = $prevMonthStart->locale('id')->translatedFormat('F');
 
-        $revenueStatuses = [
-            OrderStatus::Paid,
-            OrderStatus::Processing,
-            OrderStatus::Shipped,
-            OrderStatus::Completed,
+        $revenueValues = [
+            OrderStatus::Paid->value,
+            OrderStatus::Processing->value,
+            OrderStatus::Shipped->value,
+            OrderStatus::Completed->value,
         ];
+        $placeholders = implode(', ', array_fill(0, count($revenueValues), '?'));
 
-        $totalOmset = (int) Order::query()
-            ->whereIn('status', $revenueStatuses)
-            ->sum('total_amount');
+        $orderStats = DB::table('orders')->selectRaw(
+            "COALESCE(SUM(CASE WHEN status IN ({$placeholders}) THEN total_amount ELSE 0 END), 0) as total_omset,
+            COALESCE(SUM(CASE WHEN status IN ({$placeholders}) AND created_at >= ? THEN total_amount ELSE 0 END), 0) as current_sales,
+            COALESCE(SUM(CASE WHEN status IN ({$placeholders}) AND created_at BETWEEN ? AND ? THEN total_amount ELSE 0 END), 0) as prev_sales,
+            COUNT(*) as total_orders,
+            SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) as current_month_orders,
+            SUM(CASE WHEN created_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as prev_month_orders,
+            SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as pending_orders,
+            SUM(CASE WHEN status = ? AND created_at >= ? THEN 1 ELSE 0 END) as current_pending,
+            SUM(CASE WHEN status = ? AND created_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as prev_pending",
+            [
+                ...$revenueValues,
+                ...$revenueValues,
+                $currentMonthStart->toDateTimeString(),
+                ...$revenueValues,
+                $prevMonthStart->toDateTimeString(),
+                $prevMonthEnd->toDateTimeString(),
+                $currentMonthStart->toDateTimeString(),
+                $prevMonthStart->toDateTimeString(),
+                $prevMonthEnd->toDateTimeString(),
+                OrderStatus::PendingPayment->value,
+                OrderStatus::PendingPayment->value,
+                $currentMonthStart->toDateTimeString(),
+                OrderStatus::PendingPayment->value,
+                $prevMonthStart->toDateTimeString(),
+                $prevMonthEnd->toDateTimeString(),
+            ]
+        )->first();
 
-        $currentSales = (int) Order::query()
-            ->whereIn('status', $revenueStatuses)
-            ->where('created_at', '>=', $currentMonthStart)
-            ->sum('total_amount');
-
-        $prevSales = (int) Order::query()
-            ->whereIn('status', $revenueStatuses)
-            ->whereBetween('created_at', [$prevMonthStart, $prevMonthEnd])
-            ->sum('total_amount');
+        $totalOmset = (int) ($orderStats->total_omset ?? 0);
+        $currentSales = (int) ($orderStats->current_sales ?? 0);
+        $prevSales = (int) ($orderStats->prev_sales ?? 0);
 
         if ($prevSales > 0) {
             $pctChange = (int) round((($currentSales - $prevSales) / $prevSales) * 100);
@@ -78,9 +82,9 @@ class StatsOverviewWidget extends Widget
             $salesDeltaPositive = false;
         }
 
-        $totalOrders = Order::query()->count();
-        $currentMonthOrders = Order::query()->where('created_at', '>=', $currentMonthStart)->count();
-        $prevMonthOrders = Order::query()->whereBetween('created_at', [$prevMonthStart, $prevMonthEnd])->count();
+        $totalOrders = (int) ($orderStats->total_orders ?? 0);
+        $currentMonthOrders = (int) ($orderStats->current_month_orders ?? 0);
+        $prevMonthOrders = (int) ($orderStats->prev_month_orders ?? 0);
 
         if ($prevMonthOrders > 0) {
             $orderDiff = $currentMonthOrders - $prevMonthOrders;
@@ -98,15 +102,9 @@ class StatsOverviewWidget extends Widget
             $ordersDeltaPositive = false;
         }
 
-        $pendingOrders = Order::query()->where('status', OrderStatus::PendingPayment)->count();
-        $currentPending = Order::query()
-            ->where('status', OrderStatus::PendingPayment)
-            ->where('created_at', '>=', $currentMonthStart)
-            ->count();
-        $prevPending = Order::query()
-            ->where('status', OrderStatus::PendingPayment)
-            ->whereBetween('created_at', [$prevMonthStart, $prevMonthEnd])
-            ->count();
+        $pendingOrders = (int) ($orderStats->pending_orders ?? 0);
+        $currentPending = (int) ($orderStats->current_pending ?? 0);
+        $prevPending = (int) ($orderStats->prev_pending ?? 0);
 
         if ($prevPending > 0) {
             $pendingDiff = $prevPending - $currentPending;
@@ -121,9 +119,14 @@ class StatsOverviewWidget extends Widget
             $pendingDeltaLabel = 'Semua transaksi terbayar';
         }
 
-        $activeProducts = Product::query()->where('is_active', true)->count();
+        $productStats = DB::table('products')->selectRaw(
+            'SUM(CASE WHEN is_active THEN 1 ELSE 0 END) as active_products,
+            SUM(CASE WHEN stock <= 1 THEN 1 ELSE 0 END) as low_stock_count'
+        )->first();
+
+        $activeProducts = (int) ($productStats->active_products ?? 0);
         $categoriesCount = Category::query()->count();
-        $lowStockCount = Product::query()->where('stock', '<=', 1)->count();
+        $lowStockCount = (int) ($productStats->low_stock_count ?? 0);
         $productMeta = $lowStockCount > 0
             ? "{$categoriesCount} kategori · {$lowStockCount} stok menipis"
             : "{$categoriesCount} kategori aktif";

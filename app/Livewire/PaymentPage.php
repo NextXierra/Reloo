@@ -12,6 +12,7 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use RuntimeException;
 
 /**
  * Customer payment instructions for QRIS, Virtual Account, and manual transfer verification.
@@ -62,9 +63,20 @@ class PaymentPage extends Component
     {
         $this->validate();
 
-        $this->order = $gateway->submitTransferProof($this->order, $this->proof);
-        $this->reset('proof');
-        $this->feedback = 'Bukti transfer berhasil diunggah dan menunggu verifikasi admin';
+        $this->order = $this->order->fresh(['items.product.media', 'payment.media', 'shipment']);
+        if ($this->order->status !== OrderStatus::PendingPayment || in_array($this->order->payment?->status, [PaymentStatus::Paid, PaymentStatus::Expired, PaymentStatus::Failed], true)) {
+            $this->addError('proof', 'Bukti transfer hanya dapat diunggah untuk pesanan yang menunggu pembayaran');
+
+            return;
+        }
+
+        try {
+            $this->order = $gateway->submitTransferProof($this->order, $this->proof);
+            $this->reset('proof');
+            $this->feedback = 'Bukti transfer berhasil diunggah dan menunggu verifikasi admin';
+        } catch (RuntimeException $e) {
+            $this->addError('proof', $e->getMessage());
+        }
     }
 
     public function render()

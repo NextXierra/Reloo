@@ -20,27 +20,13 @@ class SalesByCategoryChart extends Widget
         'lg' => 4,
     ];
 
-    private const FULL_MONTHS = [
-        1 => 'Januari',
-        2 => 'Februari',
-        3 => 'Maret',
-        4 => 'April',
-        5 => 'Mei',
-        6 => 'Juni',
-        7 => 'Juli',
-        8 => 'Agustus',
-        9 => 'September',
-        10 => 'Oktober',
-        11 => 'November',
-        12 => 'Desember',
-    ];
-
     /**
      * @return array<string, mixed>
      */
     protected function getViewData(): array
     {
         $now = CarbonImmutable::now();
+        $monthStart = $now->startOfMonth();
 
         $salesByCategoryId = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
@@ -51,6 +37,7 @@ class SalesByCategoryChart extends Widget
                 OrderStatus::Shipped->value,
                 OrderStatus::Completed->value,
             ])
+            ->where('orders.created_at', '>=', $monthStart)
             ->groupBy('products.category_id')
             ->selectRaw('products.category_id, COALESCE(SUM(order_items.subtotal), 0) as total')
             ->pluck('total', 'products.category_id');
@@ -88,7 +75,7 @@ class SalesByCategoryChart extends Widget
 
         return [
             'categorySales' => $categorySales,
-            'currentMonthLabel' => self::FULL_MONTHS[$now->month].' '.$now->year,
+            'currentMonthLabel' => $now->locale('id')->translatedFormat('F Y'),
         ];
     }
 }

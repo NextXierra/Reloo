@@ -82,7 +82,7 @@ class CategoryResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount('products'))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('media')->withCount('products'))
             ->heading('Daftar kategori')
             ->headerActions([
                 Action::make('registered_count')

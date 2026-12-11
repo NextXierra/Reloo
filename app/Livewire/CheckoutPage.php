@@ -167,10 +167,14 @@ class CheckoutPage extends Component
             $address->postal_code,
             $address->district_name
         );
-        $selectedRate = collect($rates)->firstWhere('key', $this->selectedShippingKey) ?? ($rates[0] ?? null);
+        $selectedRate = $this->selectedShippingKey !== ''
+            ? collect($rates)->firstWhere('key', $this->selectedShippingKey)
+            : ($rates[0] ?? null);
 
         if (! $selectedRate) {
-            $this->errorMessage = 'Pilih layanan pengiriman yang tersedia';
+            $this->errorMessage = $this->selectedShippingKey !== ''
+                ? 'Layanan pengiriman yang dipilih tidak lagi tersedia, silakan pilih ulang'
+                : 'Pilih layanan pengiriman yang tersedia';
 
             return;
         }
@@ -234,9 +238,16 @@ class CheckoutPage extends Component
             $this->selectedAddressId = $selectedAddress->id;
         }
 
+        $totalWeightGrams = (int) $items->sum(
+            fn ($item): int => ($item->product?->weight_grams ?? 0) * $item->quantity
+        );
+        $subtotal = (int) $items->sum(
+            fn ($item): int => ($item->product?->price ?? 0) * $item->quantity
+        );
+
         $rates = $this->resolveShippingRates(
             $shippingProvider,
-            $cart->totalWeightGrams(),
+            $totalWeightGrams,
             $selectedAddress?->city_name ?? 'Jakarta Selatan',
             $selectedAddress?->postal_code,
             $selectedAddress?->district_name
@@ -248,7 +259,6 @@ class CheckoutPage extends Component
         }
 
         $activeRate = collect($rates)->firstWhere('key', $this->selectedShippingKey) ?? ($rates[0] ?? null);
-        $subtotal = $cart->subtotal();
         $shippingCost = (int) ($activeRate['cost'] ?? 0);
 
         return view('livewire.checkout-page', [
@@ -259,7 +269,7 @@ class CheckoutPage extends Component
             'subtotal' => $subtotal,
             'shippingCost' => $shippingCost,
             'totalAmount' => $subtotal + $shippingCost,
-            'totalWeightGrams' => $cart->totalWeightGrams(),
+            'totalWeightGrams' => $totalWeightGrams,
         ]);
     }
 }

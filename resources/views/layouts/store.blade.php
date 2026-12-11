@@ -7,6 +7,9 @@
         $navCategories = collect();
     }
     $profileUrl = \Illuminate\Support\Facades\Route::has('profile') ? route('profile') : route('settings.profile');
+    $resolvedTitle = isset($title) && $title ? $title . ' · Reloo' : 'Reloo · Marketplace Preloved';
+    $resolvedDescription = $metaDescription ?? 'Reloo adalah marketplace barang preloved terkurasi untuk sepatu, tas, jam tangan, elektronik, dan pakaian dengan informasi grade kondisi yang jelas.';
+    $resolvedOgImage = $metaImage ?? asset('images/unslop_hero_scene.png');
 @endphp
 <!DOCTYPE html>
 <html lang="id" class="bg-[#F7F4EE] text-[#1F1B16]">
@@ -14,7 +17,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
-    <title>{{ isset($title) && $title ? $title . ' · Reloo' : 'Reloo · Marketplace Preloved' }}</title>
+    <title>{{ $resolvedTitle }}</title>
+    <meta name="description" content="{{ $resolvedDescription }}" />
+    <link rel="canonical" href="{{ url()->current() }}" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Reloo" />
+    <meta property="og:title" content="{{ $resolvedTitle }}" />
+    <meta property="og:description" content="{{ $resolvedDescription }}" />
+    <meta property="og:url" content="{{ url()->current() }}" />
+    <meta property="og:image" content="{{ $resolvedOgImage }}" />
+    <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="icon" href="{{ asset('images/brand/reloo-icon.png') }}" type="image/png" />
     <link rel="apple-touch-icon" href="{{ asset('images/brand/reloo-icon.png') }}" />
@@ -38,12 +51,16 @@
                 const tag = active ? active.tagName : '';
                 if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (active && active.isContentEditable)) return;
                 e.preventDefault();
-                this.$refs.desktopSearch?.focus();
-                this.$refs.desktopSearch?.select();
+                e.stopPropagation();
+                requestAnimationFrame(() => {
+                    this.$refs.desktopSearch?.focus();
+                    this.$refs.desktopSearch?.select();
+                });
             }
         }"
         x-on:keydown.window="focusSearch($event)"
-        class="bg-[#F7F4EE] border-b border-[#E6E0D6] sticky top-0 z-40"
+        x-on:keydown.escape.window="catOpen = false; userOpen = false; mobileOpen = false"
+        class="bg-[#F7F4EE] border-b border-[#E6E0D6] sticky top-0 z-50"
     >
         <div class="max-w-[1280px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-6">
 
@@ -293,14 +310,16 @@
                     <p class="text-[13px] leading-[20px] text-[#5E554A]">
                         Marketplace barang preloved untuk sepatu, tas, jam tangan, elektronik, dan pakaian dengan informasi grade kondisi yang jelas
                     </p>
-                    <div class="flex items-center gap-2 text-[12px] leading-[16px]">
-                        <span class="text-[#7B7266]">WhatsApp</span>
-                        <span class="font-mono font-medium text-[#1F1B16]">+62 812-3456-7890</span>
-                    </div>
+                    @if(config('services.support.whatsapp'))
+                        <div class="flex items-center gap-2 text-[12px] leading-[16px]">
+                            <span class="text-[#7B7266]">WhatsApp</span>
+                            <span class="font-mono font-medium text-[#1F1B16]">{{ config('services.support.whatsapp') }}</span>
+                        </div>
+                    @endif
                 </div>
 
                 <div class="space-y-3">
-                    <h5 class="text-[13px] leading-[20px] font-medium text-[#1F1B16]">Kategori</h5>
+                    <h4 class="text-[13px] leading-[20px] font-medium text-[#1F1B16]">Kategori</h4>
                     <ul class="space-y-2 text-[13px] leading-[20px] text-[#5E554A]">
                         @foreach($navCategories as $footerCategory)
                             <li>
@@ -313,7 +332,7 @@
                 </div>
 
                 <div class="space-y-3">
-                    <h5 class="text-[13px] leading-[20px] font-medium text-[#1F1B16]">Layanan</h5>
+                    <h4 class="text-[13px] leading-[20px] font-medium text-[#1F1B16]">Layanan</h4>
                     <ul class="space-y-2 text-[13px] leading-[20px] text-[#5E554A]">
                         <li><a href="{{ route('catalog') }}" wire:navigate class="hover:text-[#1F1B16] u-transition">Katalog belanja</a></li>
                         <li><a href="{{ route('cart') }}" wire:navigate class="hover:text-[#1F1B16] u-transition">Keranjang belanja</a></li>
@@ -323,7 +342,7 @@
                 </div>
 
                 <div class="space-y-3">
-                    <h5 class="text-[13px] leading-[20px] font-medium text-[#1F1B16]">Tentang Reloo</h5>
+                    <h4 class="text-[13px] leading-[20px] font-medium text-[#1F1B16]">Tentang Reloo</h4>
                     <ul class="space-y-2 text-[13px] leading-[20px] text-[#5E554A]">
                         <li><a href="{{ url('/#koleksi-terbaru') }}" class="hover:text-[#1F1B16] u-transition">Koleksi terbaru</a></li>
                         <li><a href="{{ route('catalog') }}" wire:navigate class="hover:text-[#1F1B16] u-transition">Grade kondisi</a></li>

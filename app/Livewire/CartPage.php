@@ -43,8 +43,17 @@ class CartPage extends Component
             return;
         }
 
-        $cart->updateQuantity($cartItemId, $item->quantity - 1);
-        $this->dispatch('cart-updated');
+        $targetQty = $item->quantity - 1;
+        if ($targetQty > 0 && $item->product && $item->product->stock > 0) {
+            $targetQty = min($targetQty, $item->product->stock);
+        }
+
+        try {
+            $cart->updateQuantity($cartItemId, $targetQty);
+            $this->dispatch('cart-updated');
+        } catch (RuntimeException $e) {
+            $this->errorMessage = $e->getMessage();
+        }
     }
 
     public function removeItem(int $cartItemId, CartService $cart): void
@@ -64,11 +73,17 @@ class CartPage extends Component
     public function render(CartService $cart)
     {
         $items = $cart->items();
+        $subtotal = (int) $items->sum(
+            fn ($item): int => ($item->product?->price ?? 0) * $item->quantity
+        );
+        $totalWeightGrams = (int) $items->sum(
+            fn ($item): int => ($item->product?->weight_grams ?? 0) * $item->quantity
+        );
 
         return view('livewire.cart-page', [
             'items' => $items,
-            'subtotal' => $cart->subtotal(),
-            'totalWeightGrams' => $cart->totalWeightGrams(),
+            'subtotal' => $subtotal,
+            'totalWeightGrams' => $totalWeightGrams,
         ]);
     }
 }

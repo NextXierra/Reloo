@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\SitemapController;
 use App\Livewire\AddressBookPage;
 use App\Livewire\CartPage;
 use App\Livewire\CatalogPage;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
 Route::get('/', HomePage::class)->name('home');
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/catalog', CatalogPage::class)->name('catalog');
 Route::get('/products/{product:slug}', ProductDetailPage::class)->name('products.show');
 Route::get('/cart', CartPage::class)->name('cart');

@@ -45,14 +45,42 @@
     </div>
 
     <!-- Product Split: 520px Gallery + 48px gap + 648px Info -->
-    <div class="flex flex-col lg:flex-row gap-12 pb-4 items-start">
+    <div
+        x-data="{
+            activeIndex: @entangle('activeImageIndex'),
+            quantity: @entangle('quantity'),
+            maxStock: {{ max(1, (int) $product->stock) }},
+            gallery: @js($gallery),
+            setImage(index) {
+                if (index >= 0 && index < this.gallery.length) {
+                    this.activeIndex = index;
+                }
+            },
+            decQty() {
+                if (this.quantity > 1) {
+                    this.quantity--;
+                }
+            },
+            incQty() {
+                if (this.quantity < this.maxStock) {
+                    this.quantity++;
+                }
+            }
+        }"
+        class="flex flex-col lg:flex-row gap-12 pb-4 items-start"
+    >
 
         <!-- Left Gallery (520px) -->
         <div class="w-full lg:w-[520px] shrink-0 space-y-4">
-            <div class="w-full aspect-square bg-[#FDFBF7] border border-[#E6E0D6] rounded-[16px] p-3">
+            <div class="w-full aspect-square max-h-[520px] bg-[#FDFBF7] border border-[#E6E0D6] rounded-[16px] p-3">
                 <div class="w-full h-full rounded-[8px] border border-[#E6E0D6] bg-[#EFE9DF] overflow-hidden">
                     @if($activeUrl)
-                        <img src="{{ $activeUrl }}" alt="{{ $product->name }}" class="w-full h-full object-cover" />
+                        <img
+                            src="{{ $activeUrl }}"
+                            x-bind:src="gallery[activeIndex] ?? gallery[0] ?? '{{ $activeUrl }}'"
+                            alt="{{ $product->name }}"
+                            class="w-full h-full object-cover"
+                        />
                     @else
                         <div class="w-full h-full flex items-center justify-center font-mono text-[12px] text-[#7B7266]">
                             Foto belum tersedia
@@ -66,9 +94,10 @@
                     @foreach($gallery as $index => $url)
                         <button
                             type="button"
-                            wire:click="selectImage({{ $index }})"
+                            x-on:click="setImage({{ $index }})"
                             wire:key="product-thumb-{{ $index }}"
                             aria-label="Lihat foto {{ $loop->iteration }}"
+                            x-bind:class="activeIndex === {{ $index }} ? 'border-[1.5px] border-[#5B21E6]' : 'border border-[#E6E0D6] hover:border-[#D5CEC2]'"
                             class="w-16 h-16 rounded-[8px] p-1 bg-[#FDFBF7] shrink-0 cursor-pointer u-transition {{ $activeImageIndex === $index ? 'border-[1.5px] border-[#5B21E6]' : 'border border-[#E6E0D6] hover:border-[#D5CEC2]' }}"
                         >
                             <img src="{{ $url }}" alt="{{ $product->name }} {{ $index + 1 }}" class="w-full h-full object-cover rounded-[4px]" />
@@ -154,18 +183,18 @@
                         </label>
                         <div class="flex items-center gap-3">
                             <div class="h-10 bg-[#FDFBF7] border border-[#E6E0D6] rounded-[8px] inline-flex items-center overflow-hidden">
-                                <button type="button" wire:click="decrementQty" aria-label="Kurangi jumlah" class="w-10 h-10 bg-[#EFE9DF] hover:bg-[#E5DDD1] inline-flex items-center justify-center text-[#5E554A] u-transition cursor-pointer">
+                                <button type="button" x-on:click="decQty()" aria-label="Kurangi jumlah" class="w-10 h-10 bg-[#EFE9DF] hover:bg-[#E5DDD1] inline-flex items-center justify-center text-[#5E554A] u-transition cursor-pointer">
                                     <x-unslop-icon name="minus" :size="16" />
                                 </button>
                                 <input
                                     type="number"
                                     id="qty-input"
-                                    wire:model="quantity"
+                                    x-model.number="quantity"
                                     min="1"
                                     max="{{ $product->stock }}"
                                     class="w-11 h-10 bg-[#FDFBF7] border-x border-[#E6E0D6] text-center font-mono text-[13px] font-medium text-[#1F1B16] focus:outline-none tabular-nums"
                                 />
-                                <button type="button" wire:click="incrementQty" aria-label="Tambah jumlah" class="w-10 h-10 bg-[#EFE9DF] hover:bg-[#E5DDD1] inline-flex items-center justify-center text-[#1F1B16] u-transition cursor-pointer">
+                                <button type="button" x-on:click="incQty()" aria-label="Tambah jumlah" class="w-10 h-10 bg-[#EFE9DF] hover:bg-[#E5DDD1] inline-flex items-center justify-center text-[#1F1B16] u-transition cursor-pointer">
                                     <x-unslop-icon name="plus" :size="16" />
                                 </button>
                             </div>

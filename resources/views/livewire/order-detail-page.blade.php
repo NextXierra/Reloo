@@ -1,7 +1,6 @@
 @php
-    $idMonths = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     $dt = ($order->created_at ?? now())->timezone('Asia/Jakarta');
-    $formattedTxDate = $dt->format('d') . ' ' . ($idMonths[(int) $dt->format('n')] ?? $dt->format('M')) . ' ' . $dt->format('Y, H:i:s') . ' WIB';
+    $formattedTxDate = $dt->locale('id')->translatedFormat('d M Y, H:i:s') . ' WIB';
     $addr = is_array($order->shipping_address) ? $order->shipping_address : json_decode((string) $order->shipping_address, true);
     $history = array_reverse($order->shipment?->mock_tracking_history ?? []);
     $shipmentStatus = $order->shipment?->status ?? \App\Enums\ShippingStatus::Pending;

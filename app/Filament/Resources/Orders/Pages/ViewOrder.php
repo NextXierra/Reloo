@@ -170,6 +170,15 @@ class ViewOrder extends ViewRecord
         $order = $this->getRecord();
         $order->loadMissing(['shipment']);
 
+        if (in_array($order->status, [OrderStatus::PendingPayment, OrderStatus::Cancelled], true)) {
+            Notification::make()
+                ->title('Selesaikan pembayaran terlebih dahulu sebelum menerbitkan resi')
+                ->danger()
+                ->send();
+
+            return;
+        }
+
         $shipment = $order->shipment;
 
         if (! $shipment) {
@@ -182,6 +191,14 @@ class ViewOrder extends ViewRecord
         }
 
         $tracking = trim($this->manualTrackingNumber);
+        if (mb_strlen($tracking) > 100) {
+            Notification::make()
+                ->title('Nomor resi maksimal 100 karakter')
+                ->danger()
+                ->send();
+
+            return;
+        }
 
         if ($tracking !== '') {
             $shipment->update(['tracking_number' => $tracking]);

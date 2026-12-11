@@ -12,6 +12,7 @@ use App\Services\CheckoutService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 class MockPaymentGateway implements PaymentGateway
 {
@@ -50,6 +51,10 @@ class MockPaymentGateway implements PaymentGateway
         return DB::transaction(function () use ($order): Order {
             $lockedOrder = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
 
+            if (in_array($lockedOrder->status, [OrderStatus::Cancelled, OrderStatus::Completed], true)) {
+                throw new RuntimeException('Pesanan yang dibatalkan atau selesai tidak dapat ditandai lunas');
+            }
+
             $payment = $lockedOrder->payment ?? $this->initiatePayment($lockedOrder, 'qris');
             if ($payment->status !== PaymentStatus::Paid) {
                 $payment->update([
@@ -81,24 +86,33 @@ class MockPaymentGateway implements PaymentGateway
 
     public function submitTransferProof(Order $order, UploadedFile $file): Order
     {
-        $payment = $order->payment ?? $this->initiatePayment($order, 'mock_bank_transfer');
-        $payment->addMedia($file)->toMediaCollection('proof');
-
-        return DB::transaction(function () use ($order, $payment): Order {
+        $updatedOrder = DB::transaction(function () use ($order): array {
             $lockedOrder = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedOrder->status !== OrderStatus::PendingPayment) {
+                throw new RuntimeException('Bukti transfer hanya dapat diunggah untuk pesanan yang menunggu pembayaran');
+            }
+
+            $payment = $lockedOrder->payment ?? $this->initiatePayment($lockedOrder, 'mock_bank_transfer');
+            if (in_array($payment->status, [PaymentStatus::Paid, PaymentStatus::Expired, PaymentStatus::Failed], true)) {
+                throw new RuntimeException('Status pembayaran pesanan ini sudah ditutup');
+            }
 
             $payment->update([
                 'status' => PaymentStatus::WaitingVerification,
             ]);
 
-            if ($lockedOrder->status === OrderStatus::PendingPayment) {
-                $lockedOrder->update([
-                    'status' => OrderStatus::Paid,
-                ]);
-            }
+            $lockedOrder->update([
+                'status' => OrderStatus::Paid,
+            ]);
 
-            return $lockedOrder->fresh(['items', 'payment', 'shipment']);
+            return [$lockedOrder, $payment];
         });
+
+        [$lockedOrder, $payment] = $updatedOrder;
+        $payment->addMedia($file)->toMediaCollection('proof');
+
+        return $lockedOrder->fresh(['items', 'payment', 'shipment']);
     }
 
     public function verifyManualPayment(Order $order): Order
@@ -106,12 +120,18 @@ class MockPaymentGateway implements PaymentGateway
         return DB::transaction(function () use ($order): Order {
             $lockedOrder = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
 
-            if ($lockedOrder->payment) {
-                $lockedOrder->payment->update([
-                    'status' => PaymentStatus::Paid,
-                    'paid_at' => $lockedOrder->payment->paid_at ?? now(),
-                ]);
+            if (in_array($lockedOrder->status, [OrderStatus::Cancelled, OrderStatus::Completed], true)) {
+                throw new RuntimeException('Pesanan yang dibatalkan atau selesai tidak dapat diverifikasi');
             }
+
+            if ($lockedOrder->payment?->status !== PaymentStatus::WaitingVerification) {
+                throw new RuntimeException('Pembayaran tidak berada pada status menunggu verifikasi');
+            }
+
+            $lockedOrder->payment->update([
+                'status' => PaymentStatus::Paid,
+                'paid_at' => $lockedOrder->payment->paid_at ?? now(),
+            ]);
 
             $lockedOrder->update([
                 'status' => OrderStatus::Processing,

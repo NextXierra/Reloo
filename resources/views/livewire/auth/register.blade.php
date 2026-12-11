@@ -8,6 +8,7 @@ use Illuminate\Validation\Rules;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Volt\Component;
+use Spatie\Permission\Models\Role;
 
 new #[Layout('components.layouts.auth')] #[Title('Buat Akun Reloo')] class extends Component {
     public string $name = '';
@@ -34,6 +35,9 @@ new #[Layout('components.layouts.auth')] #[Title('Buat Akun Reloo')] class exten
         }
 
         event(new Registered(($user = User::create($validated))));
+
+        Role::firstOrCreate(['name' => 'customer', 'guard_name' => 'web']);
+        $user->assignRole('customer');
 
         Auth::login($user);
 
@@ -99,14 +103,13 @@ new #[Layout('components.layouts.auth')] #[Title('Buat Akun Reloo')] class exten
 
         <div>
             <label for="phone" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
-                Nomor WhatsApp
+                Nomor WhatsApp (opsional)
             </label>
             <input
                 type="tel"
                 id="phone"
                 wire:model="phone"
                 name="phone"
-                required
                 autocomplete="tel"
                 placeholder="08123456789"
                 class="w-full h-11 px-3 bg-[#EFE9DF] border rounded-[8px] font-mono text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition @error('phone') border-[#B91C1C] bg-[#FDF0F0] @else border-[#E6E0D6] @enderror"
@@ -118,7 +121,7 @@ new #[Layout('components.layouts.auth')] #[Title('Buat Akun Reloo')] class exten
 
         <div>
             <label for="password" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
-                Kata sandi (minimal 6 karakter)
+                Kata sandi (minimal 8 karakter)
             </label>
             <input
                 type="password"

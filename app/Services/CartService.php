@@ -7,7 +7,9 @@ use App\Models\Product;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -57,24 +59,47 @@ class CartService
             ? ['user_id' => Auth::id(), 'session_id' => null]
             : ['user_id' => null, 'session_id' => $this->guestCartId(create: true)];
 
-        $existing = $this->scopedQuery()->where('product_id', $product->id)->first();
-        $targetQty = ($existing?->quantity ?? 0) + $qty;
+        $attempt = function () use ($product, $qty, $owner): CartItem {
+            return DB::transaction(function () use ($product, $qty, $owner): CartItem {
+                $lockedProduct = Product::query()->whereKey($product->id)->lockForUpdate()->first();
+                if (! $lockedProduct || ! $lockedProduct->is_active || $lockedProduct->stock < 1) {
+                    throw new RuntimeException('Produk sedang tidak tersedia');
+                }
 
-        if ($targetQty > $product->stock) {
-            throw new RuntimeException("Stok tersedia hanya {$product->stock} unit");
+                $existing = $this->scopedQuery()
+                    ->where('product_id', $lockedProduct->id)
+                    ->lockForUpdate()
+                    ->first();
+
+                $targetQty = ($existing?->quantity ?? 0) + $qty;
+
+                if ($targetQty > $lockedProduct->stock) {
+                    throw new RuntimeException("Stok tersedia hanya {$lockedProduct->stock} unit");
+                }
+
+                if ($existing) {
+                    $existing->update(['quantity' => $targetQty]);
+
+                    return $existing->fresh('product');
+                }
+
+                return CartItem::create([
+                    ...$owner,
+                    'product_id' => $lockedProduct->id,
+                    'quantity' => $targetQty,
+                ]);
+            });
+        };
+
+        try {
+            return $attempt();
+        } catch (QueryException $e) {
+            if ($this->isUniqueConstraintViolation($e)) {
+                return $attempt();
+            }
+
+            throw $e;
         }
-
-        if ($existing) {
-            $existing->update(['quantity' => $targetQty]);
-
-            return $existing->fresh('product');
-        }
-
-        return CartItem::create([
-            ...$owner,
-            'product_id' => $product->id,
-            'quantity' => $targetQty,
-        ]);
     }
 
     public function updateQuantity(int $cartItemId, int $qty): void
@@ -90,7 +115,11 @@ class CartService
             return;
         }
 
-        if ($item->product && $qty > $item->product->stock) {
+        if (! $item->product || ! $item->product->is_active) {
+            throw new RuntimeException('Produk sedang tidak tersedia');
+        }
+
+        if ($qty > $item->product->stock) {
             throw new RuntimeException("Stok tersedia hanya {$item->product->stock} unit");
         }
 
@@ -179,5 +208,12 @@ class CartService
         }
 
         return $id;
+    }
+
+    private function isUniqueConstraintViolation(QueryException $e): bool
+    {
+        $sqlState = (string) ($e->errorInfo[0] ?? $e->getCode());
+
+        return in_array($sqlState, ['23000', '23505'], true);
     }
 }

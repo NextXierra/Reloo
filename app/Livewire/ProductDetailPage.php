@@ -60,8 +60,15 @@ class ProductDetailPage extends Component
         $this->reset(['feedback', 'errorMessage']);
 
         try {
+            $fresh = $this->product->fresh();
+            if (! $fresh || ! $fresh->is_active) {
+                $this->errorMessage = 'Produk sedang tidak tersedia';
+
+                return;
+            }
+
             $qty = max(1, $this->quantity);
-            $cart->add($this->product->fresh(), $qty);
+            $cart->add($fresh, $qty);
             $this->feedback = 'Produk ditambahkan ke keranjang belanja';
             $this->dispatch('cart-updated');
         } catch (RuntimeException $e) {
@@ -74,8 +81,15 @@ class ProductDetailPage extends Component
         $this->reset(['feedback', 'errorMessage']);
 
         try {
+            $fresh = $this->product->fresh();
+            if (! $fresh || ! $fresh->is_active) {
+                $this->errorMessage = 'Produk sedang tidak tersedia';
+
+                return;
+            }
+
             $qty = max(1, $this->quantity);
-            $cart->add($this->product->fresh(), $qty);
+            $cart->add($fresh, $qty);
             $this->dispatch('cart-updated');
             $this->redirectRoute('checkout', navigate: true);
         } catch (RuntimeException $e) {

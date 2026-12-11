@@ -5,6 +5,7 @@ namespace App\Livewire;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -69,7 +70,7 @@ class AddressBookPage extends Component
         $changingPassword = trim($this->newPassword) !== '' || trim($this->currentPassword) !== '';
         if ($changingPassword) {
             $rules['currentPassword'] = ['required', 'current_password'];
-            $rules['newPassword'] = ['required', 'string', 'min:6', 'same:newPasswordConfirmation'];
+            $rules['newPassword'] = ['required', 'string', Password::defaults(), 'same:newPasswordConfirmation'];
         }
 
         $validated = $this->validate($rules, [], [

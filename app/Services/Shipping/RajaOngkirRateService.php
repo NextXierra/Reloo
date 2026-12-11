@@ -3,6 +3,8 @@
 namespace App\Services\Shipping;
 
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Pool;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -27,7 +29,7 @@ class RajaOngkirRateService
         $this->baseUrl = rtrim((string) config('services.rajaongkir.base_url', 'https://rajaongkir.komerce.id/api/v1'), '/');
         $this->originId = (int) config('services.rajaongkir.origin_id', 17473);
         $this->timeout = (int) config('services.rajaongkir.timeout', 10);
-        $this->verifySsl = (bool) config('services.rajaongkir.verify_ssl', false);
+        $this->verifySsl = (bool) config('services.rajaongkir.verify_ssl', true);
     }
 
     public function isConfigured(): bool
@@ -154,76 +156,93 @@ class RajaOngkirRateService
         $collected = [];
         $seenKeys = [];
 
-        foreach ($normalizedCouriers as $courierCode) {
-            try {
-                $response = $this->client()
+        $responses = Http::pool(function (Pool $pool) use ($normalizedCouriers, $destinationId, $weight): array {
+            return array_map(
+                fn (string $courierCode) => $pool->as($courierCode)
+                    ->withHeaders([
+                        'key' => $this->apiKey,
+                        'Accept' => 'application/json',
+                    ])
+                    ->timeout($this->timeout)
+                    ->withOptions([
+                        'verify' => $this->verifySsl,
+                    ])
                     ->asForm()
                     ->post("{$this->baseUrl}/calculate/domestic-cost", [
                         'origin' => $this->originId,
                         'destination' => $destinationId,
                         'weight' => $weight,
                         'courier' => $courierCode,
-                    ]);
+                    ]),
+                $normalizedCouriers
+            );
+        });
 
-                if (! $response->successful()) {
-                    Log::warning('RajaOngkir domestic cost returned non-success', [
-                        'status' => $response->status(),
-                        'courier' => $courierCode,
-                        'destination_id' => $destinationId,
-                    ]);
+        foreach ($normalizedCouriers as $courierCode) {
+            $response = $responses[$courierCode] ?? null;
 
-                    continue;
-                }
-
-                $items = $response->json('data');
-                if (! is_array($items) || $items === []) {
-                    continue;
-                }
-
-                $courierRates = [];
-                foreach ($items as $item) {
-                    $serviceCode = strtoupper(trim((string) ($item['service'] ?? 'REG')));
-                    $cost = (int) round((float) ($item['cost'] ?? 0));
-                    if ($serviceCode === '' || $cost <= 0) {
-                        continue;
-                    }
-
-                    $dedupKey = $courierCode.':'.$serviceCode;
-                    if (isset($seenKeys[$dedupKey])) {
-                        continue;
-                    }
-                    $seenKeys[$dedupKey] = true;
-
-                    $courierLabel = $this->courierDisplayName($courierCode, (string) ($item['name'] ?? ''));
-
-                    $courierRates[] = [
-                        'courier_code' => $courierCode,
-                        'courier_service' => $serviceCode,
-                        'label' => trim("{$courierLabel} {$serviceCode}"),
-                        'cost' => $cost,
-                        'etd' => $this->formatEtd((string) ($item['etd'] ?? '')),
-                        'formatted_cost' => 'Rp '.number_format($cost, 0, ',', '.'),
-                        'is_live' => true,
-                    ];
-                }
-
-                usort($courierRates, function (array $a, array $b) use ($priorityOrder): int {
-                    $idxA = array_search($a['courier_service'], $priorityOrder, true);
-                    $idxB = array_search($b['courier_service'], $priorityOrder, true);
-                    $rankA = $idxA === false ? 99 : $idxA;
-                    $rankB = $idxB === false ? 99 : $idxB;
-
-                    return $rankA !== $rankB ? $rankA <=> $rankB : $a['cost'] <=> $b['cost'];
-                });
-
-                foreach (array_slice($courierRates, 0, 2) as $picked) {
-                    $collected[] = $picked;
-                }
-            } catch (Throwable $e) {
-                Log::warning('RajaOngkir domestic cost failed: '.$e->getMessage(), [
+            if ($response instanceof Throwable) {
+                Log::warning('RajaOngkir domestic cost failed: '.$response->getMessage(), [
                     'courier' => $courierCode,
                     'destination_id' => $destinationId,
                 ]);
+
+                continue;
+            }
+
+            if (! $response instanceof Response || ! $response->successful()) {
+                Log::warning('RajaOngkir domestic cost returned non-success', [
+                    'status' => $response instanceof Response ? $response->status() : null,
+                    'courier' => $courierCode,
+                    'destination_id' => $destinationId,
+                ]);
+
+                continue;
+            }
+
+            $items = $response->json('data');
+            if (! is_array($items) || $items === []) {
+                continue;
+            }
+
+            $courierRates = [];
+            foreach ($items as $item) {
+                $serviceCode = strtoupper(trim((string) ($item['service'] ?? 'REG')));
+                $cost = (int) round((float) ($item['cost'] ?? 0));
+                if ($serviceCode === '' || $cost <= 0) {
+                    continue;
+                }
+
+                $dedupKey = $courierCode.':'.$serviceCode;
+                if (isset($seenKeys[$dedupKey])) {
+                    continue;
+                }
+                $seenKeys[$dedupKey] = true;
+
+                $courierLabel = $this->courierDisplayName($courierCode, (string) ($item['name'] ?? ''));
+
+                $courierRates[] = [
+                    'courier_code' => $courierCode,
+                    'courier_service' => $serviceCode,
+                    'label' => trim("{$courierLabel} {$serviceCode}"),
+                    'cost' => $cost,
+                    'etd' => $this->formatEtd((string) ($item['etd'] ?? '')),
+                    'formatted_cost' => 'Rp '.number_format($cost, 0, ',', '.'),
+                    'is_live' => true,
+                ];
+            }
+
+            usort($courierRates, function (array $a, array $b) use ($priorityOrder): int {
+                $idxA = array_search($a['courier_service'], $priorityOrder, true);
+                $idxB = array_search($b['courier_service'], $priorityOrder, true);
+                $rankA = $idxA === false ? 99 : $idxA;
+                $rankB = $idxB === false ? 99 : $idxB;
+
+                return $rankA !== $rankB ? $rankA <=> $rankB : $a['cost'] <=> $b['cost'];
+            });
+
+            foreach (array_slice($courierRates, 0, 2) as $picked) {
+                $collected[] = $picked;
             }
         }
 
