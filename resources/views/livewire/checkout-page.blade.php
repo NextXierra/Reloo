@@ -102,28 +102,8 @@
                             @error('addressLine') <p class="mt-1 font-mono text-[11px] text-[#B91C1C]">{{ $message }}</p> @enderror
                         </div>
 
-                        <div>
-                            <label class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">Provinsi</label>
-                            <input type="text" wire:model="provinceName" placeholder="DKI Jakarta" class="w-full h-10 px-3 bg-[#EFE9DF] border border-[#E6E0D6] rounded-[8px] text-[13px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#1F1B16] focus:outline-none u-transition" />
-                            @error('provinceName') <p class="mt-1 font-mono text-[11px] text-[#B91C1C]">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div>
-                            <label class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">Kota atau kabupaten</label>
-                            <input type="text" wire:model="cityName" placeholder="Jakarta Selatan" class="w-full h-10 px-3 bg-[#EFE9DF] border border-[#E6E0D6] rounded-[8px] text-[13px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#1F1B16] focus:outline-none u-transition" />
-                            @error('cityName') <p class="mt-1 font-mono text-[11px] text-[#B91C1C]">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div>
-                            <label class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">Kecamatan (opsional)</label>
-                            <input type="text" wire:model="districtName" placeholder="Kebayoran Baru" class="w-full h-10 px-3 bg-[#EFE9DF] border border-[#E6E0D6] rounded-[8px] text-[13px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#1F1B16] focus:outline-none u-transition" />
-                            @error('districtName') <p class="mt-1 font-mono text-[11px] text-[#B91C1C]">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div>
-                            <label class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">Kode pos</label>
-                            <input type="text" wire:model="postalCode" placeholder="12190" class="w-full h-10 px-3 bg-[#EFE9DF] border border-[#E6E0D6] rounded-[8px] font-mono text-[13px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#1F1B16] focus:outline-none u-transition" />
-                            @error('postalCode') <p class="mt-1 font-mono text-[11px] text-[#B91C1C]">{{ $message }}</p> @enderror
+                        <div class="md:col-span-2">
+                            <x-location-fields prefix="checkout" focus-border="focus:border-[#1F1B16]" :required="false" />
                         </div>
 
                         <div class="md:col-span-2 flex items-center justify-end gap-3 pt-1">

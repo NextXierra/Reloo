@@ -233,73 +233,7 @@
                         @enderror
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label for="addr-province" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
-                                Provinsi
-                            </label>
-                            <input
-                                type="text"
-                                id="addr-province"
-                                wire:model="provinceName"
-                                required
-                                placeholder="DKI Jakarta"
-                                class="w-full h-10 px-3 bg-[#EFE9DF] border rounded-[8px] text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition @error('provinceName') border-[#B91C1C] bg-[#FDF0F0] @else border-[#E6E0D6] @enderror"
-                            />
-                            @error('provinceName')
-                                <p class="text-[#B91C1C] font-mono text-[11px] leading-[16px] mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <div>
-                            <label for="addr-city" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
-                                Kota atau kabupaten
-                            </label>
-                            <input
-                                type="text"
-                                id="addr-city"
-                                wire:model="cityName"
-                                required
-                                placeholder="Jakarta Selatan"
-                                class="w-full h-10 px-3 bg-[#EFE9DF] border rounded-[8px] text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition @error('cityName') border-[#B91C1C] bg-[#FDF0F0] @else border-[#E6E0D6] @enderror"
-                            />
-                            @error('cityName')
-                                <p class="text-[#B91C1C] font-mono text-[11px] leading-[16px] mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label for="addr-district" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
-                                Kecamatan (opsional)
-                            </label>
-                            <input
-                                type="text"
-                                id="addr-district"
-                                wire:model="districtName"
-                                placeholder="Kebayoran Baru"
-                                class="w-full h-10 px-3 bg-[#EFE9DF] border border-[#E6E0D6] rounded-[8px] text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition"
-                            />
-                        </div>
-
-                        <div>
-                            <label for="addr-postal" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
-                                Kode pos
-                            </label>
-                            <input
-                                type="text"
-                                id="addr-postal"
-                                wire:model="postalCode"
-                                required
-                                placeholder="12190"
-                                class="w-full h-10 px-3 bg-[#EFE9DF] border rounded-[8px] font-mono text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition @error('postalCode') border-[#B91C1C] bg-[#FDF0F0] @else border-[#E6E0D6] @enderror"
-                            />
-                            @error('postalCode')
-                                <p class="text-[#B91C1C] font-mono text-[11px] leading-[16px] mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-                    </div>
+                    <x-location-fields prefix="addr" focus-border="focus:border-[#5B21E6]" :required="true" />
 
                     <label for="is_default" class="inline-flex items-center gap-2 cursor-pointer text-[13px] leading-[20px] text-[#5E554A]">
                         <input type="checkbox" id="is_default" wire:model="isDefault" class="w-4 h-4 rounded-[4px] border border-[#D5CEC2] accent-[#5B21E6]" />

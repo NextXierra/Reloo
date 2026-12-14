@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\LocationSuggestionController;
 use App\Http\Controllers\SitemapController;
 use App\Livewire\AddressBookPage;
 use App\Livewire\CartPage;
@@ -35,6 +36,16 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/orders/{order}/invoice', [InvoiceController::class, 'download'])->name('orders.invoice');
 
     Route::get('/profile', AddressBookPage::class)->name('profile');
+
+    Route::get('/api/locations/search', [LocationSuggestionController::class, 'search'])
+        ->middleware('throttle:120,1')
+        ->name('api.locations.search');
+    Route::get('/api/locations/districts', [LocationSuggestionController::class, 'districts'])
+        ->middleware('throttle:120,1')
+        ->name('api.locations.districts');
+    Route::get('/api/locations/postal-codes', [LocationSuggestionController::class, 'postalCodes'])
+        ->middleware('throttle:120,1')
+        ->name('api.locations.postal-codes');
 
     Route::redirect('settings', 'settings/profile');
 
