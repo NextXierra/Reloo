@@ -38,9 +38,6 @@ class ListOrders extends ListRecords
             'pending_payment' => Tab::make('Belum bayar')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', OrderStatus::PendingPayment)),
 
-            'paid' => Tab::make('Sudah dibayar')
-                ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', OrderStatus::Paid)),
-
             'processing' => Tab::make('Diproses')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', OrderStatus::Processing)),
 

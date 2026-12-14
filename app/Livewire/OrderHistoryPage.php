@@ -39,7 +39,7 @@ class OrderHistoryPage extends Component
             ->with(['items.product.media', 'payment', 'shipment'])
             ->latest('id');
 
-        if ($this->status !== '' && OrderStatus::tryFrom($this->status) !== null) {
+        if ($this->status !== '' && $this->status !== OrderStatus::Paid->value && OrderStatus::tryFrom($this->status) !== null) {
             $query->where('status', $this->status);
         }
 

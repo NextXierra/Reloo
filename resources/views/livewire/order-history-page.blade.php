@@ -3,7 +3,6 @@
     $tabs = [
         '' => 'Semua',
         'pending_payment' => 'Belum bayar',
-        'paid' => 'Sudah dibayar',
         'processing' => 'Diproses',
         'shipped' => 'Dikirim',
         'completed' => 'Selesai',

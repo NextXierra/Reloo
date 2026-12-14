@@ -103,7 +103,7 @@ class MockPaymentGateway implements PaymentGateway
             ]);
 
             $lockedOrder->update([
-                'status' => OrderStatus::Paid,
+                'status' => OrderStatus::Processing,
             ]);
 
             return [$lockedOrder, $payment];

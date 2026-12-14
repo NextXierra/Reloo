@@ -451,7 +451,7 @@ class CheckoutAndMockFlowTest extends TestCase
             ->assertHasNoErrors();
 
         $orderForUpload->refresh();
-        $this->assertSame(OrderStatus::Paid, $orderForUpload->status);
+        $this->assertSame(OrderStatus::Processing, $orderForUpload->status);
         $this->assertSame(PaymentStatus::WaitingVerification, $orderForUpload->payment->status);
         $this->assertNotNull($orderForUpload->payment->getFirstMedia('proof'));
         $this->assertNotEmpty($orderForUpload->payment->proofUrl());
