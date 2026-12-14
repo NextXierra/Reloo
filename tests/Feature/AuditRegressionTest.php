@@ -280,6 +280,46 @@ class AuditRegressionTest extends TestCase
             ->assertDontSee('Rp 3.000.000');
     }
 
+    public function test_auth_indonesian_messages_and_redirects_match_qa_cases(): void
+    {
+        // Duplicate email shows expected Indonesian validation message
+        Volt::test('auth.register')
+            ->set('name', 'Budi Duplikat')
+            ->set('email', $this->customer->email)
+            ->set('password', 'password123')
+            ->set('password_confirmation', 'password123')
+            ->call('register')
+            ->assertHasErrors(['email'])
+            ->assertSee('Email ini sudah terdaftar. Silakan gunakan email lain atau masuk ke akun Anda.');
+
+        // Admin login redirects to /admin
+        Volt::test('auth.login')
+            ->set('email', $this->admin->email)
+            ->set('password', 'password')
+            ->call('login')
+            ->assertHasNoErrors()
+            ->assertRedirect('/admin');
+
+        auth()->logout();
+
+        // Wrong password attempts 1-5 show Indonesian failed message, attempt 6 triggers Indonesian throttle
+        for ($attempt = 1; $attempt <= 5; $attempt++) {
+            Volt::test('auth.login')
+                ->set('email', $this->customer->email)
+                ->set('password', 'salah123')
+                ->call('login')
+                ->assertHasErrors(['email'])
+                ->assertSee('Email atau kata sandi yang Anda masukkan salah.');
+        }
+
+        Volt::test('auth.login')
+            ->set('email', $this->customer->email)
+            ->set('password', 'salah123')
+            ->call('login')
+            ->assertHasErrors(['email'])
+            ->assertSee('Terlalu banyak percobaan login.');
+    }
+
     private function makeOrder(
         User $user,
         OrderStatus $orderStatus,

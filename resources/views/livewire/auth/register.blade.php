@@ -27,6 +27,8 @@ new #[Layout('components.layouts.auth')] #[Title('Buat Akun Reloo')] class exten
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
             'phone' => ['nullable', 'string', 'max:30'],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
+        ], [
+            'email.unique' => 'Email ini sudah terdaftar. Silakan gunakan email lain atau masuk ke akun Anda.',
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
@@ -41,7 +43,7 @@ new #[Layout('components.layouts.auth')] #[Title('Buat Akun Reloo')] class exten
 
         Auth::login($user);
 
-        $this->redirect(route('dashboard', absolute: false), navigate: true);
+        $this->redirect(route('home', absolute: false), navigate: true);
     }
 }; ?>
 

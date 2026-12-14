@@ -38,7 +38,7 @@ class AuthAndRoleAccessTest extends TestCase
 
         $response
             ->assertHasNoErrors()
-            ->assertRedirect(route('dashboard', absolute: false));
+            ->assertRedirect(route('home', absolute: false));
 
         $this->assertAuthenticated();
         $this->assertDatabaseHas('users', [
@@ -59,7 +59,7 @@ class AuthAndRoleAccessTest extends TestCase
 
         $response
             ->assertHasNoErrors()
-            ->assertRedirect(route('dashboard', absolute: false));
+            ->assertRedirect(route('home', absolute: false));
 
         $this->assertAuthenticatedAs($user);
     }

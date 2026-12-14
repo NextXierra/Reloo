@@ -33,14 +33,14 @@ new #[Layout('components.layouts.auth')] #[Title('Masuk ke Reloo')] class extend
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => __('auth.failed'),
+                'email' => __('auth.failed', locale: 'id'),
             ]);
         }
 
         RateLimiter::clear($this->throttleKey());
         Session::regenerate();
 
-        $default = Auth::user()->hasRole('admin') ? '/admin' : route('dashboard', absolute: false);
+        $default = Auth::user()->hasRole('admin') ? '/admin' : route('home', absolute: false);
 
         $this->redirectIntended(default: $default, navigate: false);
     }
@@ -62,7 +62,7 @@ new #[Layout('components.layouts.auth')] #[Title('Masuk ke Reloo')] class extend
             'email' => __('auth.throttle', [
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
-            ]),
+            ], locale: 'id'),
         ]);
     }
 
