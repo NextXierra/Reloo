@@ -10,7 +10,7 @@
     };
 @endphp
 
-<div class="max-w-[1280px] mx-auto px-4 sm:px-8 pt-10 pb-24 space-y-8">
+<div wire:poll.visible.10s="refreshStock" class="max-w-[1280px] mx-auto px-4 sm:px-8 pt-10 pb-24 space-y-8">
 
     @if($errorMessage)
         <div class="p-4 rounded-[12px] bg-[#FDF0F0] border border-[#EACACA] text-[13px] text-[#B91C1C]">
@@ -46,6 +46,7 @@
 
     <!-- Product Split: 520px Gallery + 48px gap + 648px Info -->
     <div
+        wire:key="product-split-{{ $product->id }}-{{ $product->stock }}"
         x-data="{
             activeIndex: @entangle('activeImageIndex'),
             quantity: @entangle('quantity'),

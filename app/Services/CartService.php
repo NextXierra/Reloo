@@ -51,8 +51,12 @@ class CartService
     {
         $qty = max(1, $qty);
 
-        if (! $product->is_active || $product->stock < 1) {
+        if (! $product->is_active) {
             throw new RuntimeException('Produk sedang tidak tersedia');
+        }
+
+        if ($product->stock < 1) {
+            throw new RuntimeException('Stok produk sudah habis');
         }
 
         $owner = Auth::check()
@@ -62,8 +66,12 @@ class CartService
         $attempt = function () use ($product, $qty, $owner): CartItem {
             return DB::transaction(function () use ($product, $qty, $owner): CartItem {
                 $lockedProduct = Product::query()->whereKey($product->id)->lockForUpdate()->first();
-                if (! $lockedProduct || ! $lockedProduct->is_active || $lockedProduct->stock < 1) {
+                if (! $lockedProduct || ! $lockedProduct->is_active) {
                     throw new RuntimeException('Produk sedang tidak tersedia');
+                }
+
+                if ($lockedProduct->stock < 1) {
+                    throw new RuntimeException('Stok produk sudah habis');
                 }
 
                 $existing = $this->scopedQuery()
@@ -104,7 +112,7 @@ class CartService
 
     public function updateQuantity(int $cartItemId, int $qty): void
     {
-        $item = $this->scopedQuery()->with('product')->whereKey($cartItemId)->first();
+        $item = $this->scopedQuery()->whereKey($cartItemId)->first();
         if (! $item) {
             return;
         }
@@ -115,15 +123,23 @@ class CartService
             return;
         }
 
-        if (! $item->product || ! $item->product->is_active) {
-            throw new RuntimeException('Produk sedang tidak tersedia');
-        }
+        DB::transaction(function () use ($item, $qty): void {
+            $lockedProduct = Product::query()->whereKey($item->product_id)->lockForUpdate()->first();
 
-        if ($qty > $item->product->stock) {
-            throw new RuntimeException("Stok tersedia hanya {$item->product->stock} unit");
-        }
+            if (! $lockedProduct || ! $lockedProduct->is_active) {
+                throw new RuntimeException('Produk sedang tidak tersedia');
+            }
 
-        $item->update(['quantity' => $qty]);
+            if ($lockedProduct->stock < 1) {
+                throw new RuntimeException('Stok produk sudah habis');
+            }
+
+            if ($qty > $lockedProduct->stock) {
+                throw new RuntimeException("Stok tersedia hanya {$lockedProduct->stock} unit");
+            }
+
+            $item->update(['quantity' => $qty]);
+        });
     }
 
     public function remove(int $cartItemId): void
@@ -134,6 +150,64 @@ class CartService
     public function clear(): void
     {
         $this->scopedQuery()->delete();
+    }
+
+    public function issueCount(): int
+    {
+        return (int) $this->scopedQuery()
+            ->whereDoesntHave('product', function (Builder $query): void {
+                $query->where('is_active', true)
+                    ->where('products.stock', '>', 0)
+                    ->whereColumn('products.stock', '>=', 'cart_items.quantity');
+            })
+            ->count();
+    }
+
+    public function removeUnavailableItems(): int
+    {
+        $removed = 0;
+
+        foreach ($this->items() as $item) {
+            if ($item->isUnavailable()) {
+                $item->delete();
+                $removed++;
+            }
+        }
+
+        return $removed;
+    }
+
+    public function adjustQuantityToStock(int $cartItemId): void
+    {
+        $item = $this->scopedQuery()->with('product')->whereKey($cartItemId)->first();
+        if (! $item) {
+            return;
+        }
+
+        $product = $item->product;
+        if (! $product || ! $product->is_active || $product->stock < 1) {
+            $item->delete();
+
+            return;
+        }
+
+        $item->update([
+            'quantity' => min($item->quantity, $product->stock),
+        ]);
+    }
+
+    public function syncQuantitiesToAvailableStock(): int
+    {
+        $adjusted = 0;
+
+        foreach ($this->items() as $item) {
+            if ($item->availabilityStatus() === CartItem::STATUS_INSUFFICIENT_STOCK && $item->product) {
+                $item->update(['quantity' => $item->product->stock]);
+                $adjusted++;
+            }
+        }
+
+        return $adjusted;
     }
 
     public function mergeGuestCartToUser(User $user, ?string $guestCartId = null): void
@@ -151,7 +225,7 @@ class CartService
 
         foreach ($guestItems as $guestItem) {
             $product = $guestItem->product;
-            if (! $product || ! $product->is_active || $product->stock < 1) {
+            if (! $product) {
                 $guestItem->delete();
 
                 continue;
@@ -161,6 +235,19 @@ class CartService
                 ->where('user_id', $user->id)
                 ->where('product_id', $product->id)
                 ->first();
+
+            if (! $product->is_active || $product->stock < 1) {
+                if ($userItem) {
+                    $guestItem->delete();
+                } else {
+                    $guestItem->update([
+                        'user_id' => $user->id,
+                        'session_id' => null,
+                    ]);
+                }
+
+                continue;
+            }
 
             $mergedQty = min($product->stock, ($userItem?->quantity ?? 0) + $guestItem->quantity);
 

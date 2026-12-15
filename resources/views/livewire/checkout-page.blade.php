@@ -6,9 +6,56 @@
         </h1>
     </div>
 
+    @if(! $showAddressForm)
+        <div class="hidden" wire:poll.visible.10s></div>
+    @endif
+
     @if($errorMessage)
         <div class="p-4 rounded-[12px] bg-[#FDF0F0] border border-[#EACACA] text-[13px] text-[#B91C1C]">
             {{ $errorMessage }}
+        </div>
+    @endif
+
+    @if($hasStockIssues)
+        @php
+            $issueItems = $unavailableItems->merge($insufficientItems);
+        @endphp
+        <div class="rounded-[12px] bg-[#FDF0F0] border border-[#EACACA] p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div class="space-y-1">
+                    <p class="text-[13px] leading-[20px] font-medium text-[#B91C1C]">
+                        @if($unavailableItems->isNotEmpty())
+                            Ada barang dengan stok habis di keranjang
+                        @else
+                            Stok beberapa barang berubah
+                        @endif
+                    </p>
+                    <ul class="space-y-1 text-[12px] leading-[18px] text-[#5E554A]">
+                        @foreach($issueItems as $issueItem)
+                            <li>
+                                <span class="font-medium text-[#1F1B16]">{{ $issueItem->product?->name ?? 'Produk tidak tersedia' }}</span>
+                                &mdash; {{ $issueItem->stockIssueMessage() }}
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    @if($unavailableItems->isNotEmpty())
+                        <button type="button" wire:click="removeUnavailableItems" class="u-btn u-btn-warm-danger h-9 px-3.5 text-[12px]">
+                            Hapus barang habis
+                        </button>
+                    @endif
+                    @if($insufficientItems->isNotEmpty())
+                        <button type="button" wire:click="syncStockQuantities" class="u-btn u-btn-warm-secondary h-9 px-3.5 text-[12px]">
+                            Sesuaikan jumlah
+                        </button>
+                    @endif
+                    <a href="{{ route('cart') }}" wire:navigate class="u-btn u-btn-warm-secondary h-9 px-3.5 text-[12px]">
+                        Kembali ke keranjang
+                    </a>
+                </div>
+            </div>
         </div>
     @endif
 
@@ -269,24 +316,60 @@
 
                 <div class="divide-y divide-[#E6E0D6] max-h-60 overflow-y-auto pr-1">
                     @foreach($items as $item)
+                        @php
+                            $status = $item->availabilityStatus();
+                            $isUnavailable = $item->isUnavailable();
+                            $isInsufficient = $status === \App\Models\CartItem::STATUS_INSUFFICIENT_STOCK;
+                        @endphp
                         @if($item->product)
-                            <div class="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                            <div class="flex items-center gap-3 py-3 first:pt-0 last:pb-0 {{ $isUnavailable ? 'opacity-60' : '' }}">
                                 <div class="w-11 h-11 rounded-[8px] bg-[#EFE9DF] border border-[#E6E0D6] p-1 shrink-0 overflow-hidden">
                                     @if($item->product->primaryImageUrl())
-                                        <img src="{{ $item->product->primaryImageUrl() }}" alt="{{ $item->product->name }}" class="w-full h-full object-cover rounded-[4px]" />
+                                        <img src="{{ $item->product->primaryImageUrl() }}" alt="{{ $item->product->name }}" class="w-full h-full object-cover rounded-[4px] {{ $isUnavailable ? 'grayscale' : '' }}" />
                                     @endif
                                 </div>
-                                <div class="flex-1 min-w-0">
+                                <div class="flex-1 min-w-0 space-y-1">
                                     <h4 class="text-[13px] leading-[16px] font-medium text-[#1F1B16] truncate">
                                         {{ $item->product->name }}
                                     </h4>
-                                    <span class="font-mono text-[11px] leading-[16px] text-[#7B7266] tabular-nums">
+                                    <span class="font-mono text-[11px] leading-[16px] text-[#7B7266] tabular-nums block">
                                         {{ $item->quantity }}&times; {{ $item->product->formattedPrice() }}
                                     </span>
+                                    @if($isUnavailable)
+                                        <x-status-dot
+                                            :label="$status === \App\Models\CartItem::STATUS_OUT_OF_STOCK ? 'Stok habis' : 'Tidak tersedia'"
+                                            dot="#DC2626"
+                                            textColor="#B91C1C"
+                                            bg="#FDF0F0"
+                                            border="#EACACA"
+                                            :tag="true"
+                                        />
+                                    @elseif($isInsufficient)
+                                        <x-status-dot
+                                            :label="'Stok tersisa ' . $item->product->stock . ' unit'"
+                                            dot="#A16207"
+                                            textColor="#A16207"
+                                            bg="#FDF6E7"
+                                            border="#EAD7B0"
+                                            :tag="true"
+                                        />
+                                    @endif
                                 </div>
-                                <span class="font-mono text-[12px] leading-[16px] font-medium text-[#1F1B16] tabular-nums shrink-0">
+                                <span class="font-mono text-[12px] leading-[16px] font-medium text-[#1F1B16] tabular-nums shrink-0 {{ $isUnavailable ? 'line-through text-[#7B7266]' : '' }}">
                                     Rp {{ number_format($item->product->price * $item->quantity, 0, ',', '.') }}
                                 </span>
+                            </div>
+                        @else
+                            <div class="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0 opacity-60">
+                                <span class="text-[12px] leading-[16px] text-[#B91C1C]">Produk tidak tersedia</span>
+                                <x-status-dot
+                                    label="Tidak tersedia"
+                                    dot="#DC2626"
+                                    textColor="#B91C1C"
+                                    bg="#FDF0F0"
+                                    border="#EACACA"
+                                    :tag="true"
+                                />
                             </div>
                         @endif
                     @endforeach
@@ -313,9 +396,21 @@
                     </div>
                 </div>
 
-                <button type="button" wire:click="placeOrder" wire:loading.attr="disabled" class="u-btn u-btn-warm-primary h-11 w-full text-[14px]">
+                <button
+                    type="button"
+                    wire:click="placeOrder"
+                    wire:loading.attr="disabled"
+                    @disabled($hasStockIssues)
+                    class="u-btn u-btn-warm-primary h-11 w-full text-[14px] {{ $hasStockIssues ? 'opacity-50 cursor-not-allowed' : '' }}"
+                >
                     Konfirmasi dan bayar
                 </button>
+
+                @if($hasStockIssues)
+                    <p class="text-[12px] leading-[16px] text-[#B91C1C] text-center">
+                        Hapus atau sesuaikan barang bermasalah sebelum membayar
+                    </p>
+                @endif
             </div>
         </div>
 

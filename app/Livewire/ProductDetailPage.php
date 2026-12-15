@@ -43,7 +43,9 @@ class ProductDetailPage extends Component
 
     public function incrementQty(): void
     {
-        if ($this->quantity < max(1, $this->product->stock)) {
+        $freshStock = (int) ($this->product->fresh()?->stock ?? $this->product->stock);
+
+        if ($this->quantity < max(1, $freshStock)) {
             $this->quantity++;
         }
     }
@@ -55,24 +57,51 @@ class ProductDetailPage extends Component
         }
     }
 
+    public function refreshStock(): void
+    {
+        $fresh = $this->product->fresh();
+        if (! $fresh) {
+            return;
+        }
+
+        $this->product = $fresh->loadMissing(['category', 'media']);
+        $this->quantity = $fresh->stock > 0
+            ? min(max(1, $this->quantity), $fresh->stock)
+            : 1;
+    }
+
     public function addToCart(CartService $cart): void
     {
         $this->reset(['feedback', 'errorMessage']);
 
+        $fresh = $this->product->fresh();
+        if (! $fresh) {
+            abort(404);
+        }
+
+        $this->product = $fresh->loadMissing(['category', 'media']);
+
+        if (! $fresh->is_active) {
+            $this->errorMessage = 'Produk sedang tidak tersedia';
+
+            return;
+        }
+
+        if ($fresh->stock < 1) {
+            $this->errorMessage = 'Stok produk sudah habis';
+            $this->quantity = 1;
+
+            return;
+        }
+
         try {
-            $fresh = $this->product->fresh();
-            if (! $fresh || ! $fresh->is_active) {
-                $this->errorMessage = 'Produk sedang tidak tersedia';
-
-                return;
-            }
-
             $qty = max(1, $this->quantity);
             $cart->add($fresh, $qty);
             $this->feedback = 'Produk ditambahkan ke keranjang belanja';
             $this->dispatch('cart-updated');
         } catch (RuntimeException $e) {
             $this->errorMessage = $e->getMessage();
+            $this->refreshStock();
         }
     }
 
@@ -80,20 +109,34 @@ class ProductDetailPage extends Component
     {
         $this->reset(['feedback', 'errorMessage']);
 
+        $fresh = $this->product->fresh();
+        if (! $fresh) {
+            abort(404);
+        }
+
+        $this->product = $fresh->loadMissing(['category', 'media']);
+
+        if (! $fresh->is_active) {
+            $this->errorMessage = 'Produk sedang tidak tersedia';
+
+            return;
+        }
+
+        if ($fresh->stock < 1) {
+            $this->errorMessage = 'Stok produk sudah habis';
+            $this->quantity = 1;
+
+            return;
+        }
+
         try {
-            $fresh = $this->product->fresh();
-            if (! $fresh || ! $fresh->is_active) {
-                $this->errorMessage = 'Produk sedang tidak tersedia';
-
-                return;
-            }
-
             $qty = max(1, $this->quantity);
             $cart->add($fresh, $qty);
             $this->dispatch('cart-updated');
             $this->redirectRoute('checkout', navigate: true);
         } catch (RuntimeException $e) {
             $this->errorMessage = $e->getMessage();
+            $this->refreshStock();
         }
     }
 

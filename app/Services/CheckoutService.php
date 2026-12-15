@@ -76,11 +76,28 @@ class CheckoutService
                     throw new RuntimeException('Salah satu produk tidak lagi tersedia');
                 }
 
+                if ($product->stock < 1) {
+                    throw new RuntimeException("Stok {$product->name} sudah habis");
+                }
+
                 if ($product->stock < $cartItem->quantity) {
                     throw new RuntimeException("Stok {$product->name} tidak mencukupi");
                 }
 
-                $product->decrement('stock', $cartItem->quantity);
+                $updated = Product::query()
+                    ->whereKey($product->id)
+                    ->where('is_active', true)
+                    ->where('stock', '>=', $cartItem->quantity)
+                    ->decrement('stock', $cartItem->quantity);
+
+                if ($updated === 0) {
+                    $freshStock = (int) (Product::query()->whereKey($product->id)->value('stock') ?? 0);
+                    if ($freshStock < 1) {
+                        throw new RuntimeException("Stok {$product->name} sudah habis");
+                    }
+
+                    throw new RuntimeException("Stok {$product->name} tidak mencukupi");
+                }
 
                 $lineSubtotal = $product->price * $cartItem->quantity;
                 $subtotal += $lineSubtotal;

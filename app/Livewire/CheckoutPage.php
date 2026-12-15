@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Contracts\PaymentGateway;
 use App\Contracts\ShippingProvider;
+use App\Models\CartItem;
 use App\Models\UserAddress;
 use App\Services\CartService;
 use App\Services\CheckoutService;
@@ -139,6 +140,24 @@ class CheckoutPage extends Component
         $this->errorMessage = null;
     }
 
+    public function removeUnavailableItems(CartService $cart): void
+    {
+        $this->errorMessage = null;
+        $cart->removeUnavailableItems();
+        $this->dispatch('cart-updated');
+
+        if ($cart->count() === 0) {
+            $this->redirectRoute('cart', navigate: true);
+        }
+    }
+
+    public function syncStockQuantities(CartService $cart): void
+    {
+        $this->errorMessage = null;
+        $cart->syncQuantitiesToAvailableStock();
+        $this->dispatch('cart-updated');
+    }
+
     public function placeOrder(
         CartService $cart,
         ShippingProvider $shippingProvider,
@@ -228,6 +247,12 @@ class CheckoutPage extends Component
     public function render(CartService $cart, ShippingProvider $shippingProvider, PaymentGateway $paymentGateway)
     {
         $items = $cart->items();
+        $unavailableItems = $items->filter(fn (CartItem $item): bool => $item->isUnavailable());
+        $insufficientItems = $items->filter(
+            fn (CartItem $item): bool => $item->availabilityStatus() === CartItem::STATUS_INSUFFICIENT_STOCK
+        );
+        $hasStockIssues = $unavailableItems->isNotEmpty() || $insufficientItems->isNotEmpty();
+
         $addresses = Auth::user()->addresses()
             ->orderByDesc('is_default')
             ->orderBy('id')
@@ -263,6 +288,9 @@ class CheckoutPage extends Component
 
         return view('livewire.checkout-page', [
             'items' => $items,
+            'unavailableItems' => $unavailableItems,
+            'insufficientItems' => $insufficientItems,
+            'hasStockIssues' => $hasStockIssues,
             'addresses' => $addresses,
             'rates' => $rates,
             'paymentMethods' => $paymentGateway->supportedMethods(),
