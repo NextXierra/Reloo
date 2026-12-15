@@ -125,16 +125,34 @@ new #[Layout('components.layouts.auth')] #[Title('Buat Akun Reloo')] class exten
             <label for="password" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
                 Kata sandi (minimal 8 karakter)
             </label>
-            <input
-                type="password"
-                id="password"
-                wire:model="password"
-                name="password"
-                required
-                autocomplete="new-password"
-                placeholder="••••••••"
-                class="w-full h-11 px-3 bg-[#EFE9DF] border rounded-[8px] text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition @error('password') border-[#B91C1C] bg-[#FDF0F0] @else border-[#E6E0D6] @enderror"
-            />
+            <div x-data="{ show: false }" class="relative">
+                <input
+                    type="password"
+                    :type="show ? 'text' : 'password'"
+                    data-password-input
+                    id="password"
+                    wire:model="password"
+                    name="password"
+                    required
+                    autocomplete="new-password"
+                    placeholder="••••••••"
+                    class="w-full h-11 pl-3 pr-10 bg-[#EFE9DF] border rounded-[8px] text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition @error('password') border-[#B91C1C] bg-[#FDF0F0] @else border-[#E6E0D6] @enderror"
+                />
+                <button
+                    type="button"
+                    @click="show = !show"
+                    :aria-label="show ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'"
+                    :aria-pressed="show.toString()"
+                    class="absolute inset-y-0 right-0 flex items-center justify-center w-10 text-[#7B7266] hover:text-[#1F1B16] focus:outline-none focus-visible:text-[#5B21E6] cursor-pointer u-transition"
+                >
+                    <span x-show="!show" class="flex items-center">
+                        <x-unslop-icon name="eye" :size="16" />
+                    </span>
+                    <span x-show="show" x-cloak style="display: none;" class="flex items-center">
+                        <x-unslop-icon name="eye_off" :size="16" />
+                    </span>
+                </button>
+            </div>
             @error('password')
                 <p class="text-[#B91C1C] font-mono text-[11px] leading-[16px] mt-1">{{ $message }}</p>
             @enderror
@@ -144,16 +162,34 @@ new #[Layout('components.layouts.auth')] #[Title('Buat Akun Reloo')] class exten
             <label for="password_confirmation" class="block text-[12px] leading-[16px] font-medium text-[#5E554A] mb-2">
                 Konfirmasi kata sandi
             </label>
-            <input
-                type="password"
-                id="password_confirmation"
-                wire:model="password_confirmation"
-                name="password_confirmation"
-                required
-                autocomplete="new-password"
-                placeholder="••••••••"
-                class="w-full h-11 px-3 bg-[#EFE9DF] border border-[#E6E0D6] rounded-[8px] text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition"
-            />
+            <div x-data="{ show: false }" class="relative">
+                <input
+                    type="password"
+                    :type="show ? 'text' : 'password'"
+                    data-password-input
+                    id="password_confirmation"
+                    wire:model="password_confirmation"
+                    name="password_confirmation"
+                    required
+                    autocomplete="new-password"
+                    placeholder="••••••••"
+                    class="w-full h-11 pl-3 pr-10 bg-[#EFE9DF] border border-[#E6E0D6] rounded-[8px] text-[13px] leading-[20px] text-[#1F1B16] placeholder:text-[#7B7266] focus:bg-[#FDFBF7] focus:border-[#5B21E6] focus:outline-none u-transition"
+                />
+                <button
+                    type="button"
+                    @click="show = !show"
+                    :aria-label="show ? 'Sembunyikan konfirmasi kata sandi' : 'Lihat konfirmasi kata sandi'"
+                    :aria-pressed="show.toString()"
+                    class="absolute inset-y-0 right-0 flex items-center justify-center w-10 text-[#7B7266] hover:text-[#1F1B16] focus:outline-none focus-visible:text-[#5B21E6] cursor-pointer u-transition"
+                >
+                    <span x-show="!show" class="flex items-center">
+                        <x-unslop-icon name="eye" :size="16" />
+                    </span>
+                    <span x-show="show" x-cloak style="display: none;" class="flex items-center">
+                        <x-unslop-icon name="eye_off" :size="16" />
+                    </span>
+                </button>
+            </div>
         </div>
 
         <button type="submit" class="u-btn u-btn-warm-primary h-11 w-full text-[14px]">

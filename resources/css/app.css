@@ -376,3 +376,8 @@ select:focus[data-flux-control] {
 /* \[:where(&)\]:size-4 {
     @apply size-4;
 } */
+
+input[data-password-input]::-ms-reveal,
+input[data-password-input]::-ms-clear {
+    display: none;
+}

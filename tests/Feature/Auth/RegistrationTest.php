@@ -14,7 +14,11 @@ class RegistrationTest extends TestCase
     {
         $response = $this->get('/register');
 
-        $response->assertStatus(200);
+        $response
+            ->assertStatus(200)
+            ->assertSee('data-password-input', false)
+            ->assertSee('Lihat kata sandi', false)
+            ->assertSee('Lihat konfirmasi kata sandi', false);
     }
 
     public function test_new_users_can_register(): void
